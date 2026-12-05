@@ -1,0 +1,34 @@
+# Ogłoszenie nowej wersji na Discordzie (webhook kanału).
+# Sekret repozytorium DISCORD_WEBHOOK = adres webhooka (Discord: Ustawienia kanału → Integracje → Webhooki).
+# Opcjonalnie DISCORD_PING = ID roli do oznaczenia albo „everyone”.
+# Ręcznie: Actions → Discord → Run workflow (np. żeby ogłosić starsze wydanie).
+name: Discord
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag wydania, np. v1.2.3'
+        required: true
+
+jobs:
+  announce:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Ogłoś na Discordzie
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_PING: ${{ secrets.DISCORD_PING }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_NAME: JustMusic
+          APP_COLOR: 'ff4d6d'
+          APP_ICON: https://raw.githubusercontent.com/${{ github.repository }}/main/assets/icon.png
+          TAG: ${{ inputs.tag || github.event.workflow_run.head_branch }}
+        run: node scripts/announce-discord.mjs
