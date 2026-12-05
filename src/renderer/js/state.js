@@ -25,6 +25,7 @@ export const DEFAULT_SETTINGS = {
   plugins: { enabled: {}, data: {}, catalogUrl: '' },
   system: { tray: true, closeToTray: false, taskbarProgress: true, desktopEntry: true },
   updates: { autoCheck: true, autoInstall: true },
+  stats: { enabled: true },  // statystyki słuchania do podsumowania roku (tylko lokalnie)
   onboarded: false,
   lang: null,        // null = przy pierwszym uruchomieniu język systemu
 };
@@ -41,6 +42,7 @@ export const DEFAULT_DATA = {
   lufs: {},          // trackId -> zmierzona głośność (LUFS) albo false
   trim: {},          // trackId -> { a: koniec ciszy na początku, b: początek ciszy do końca } (s)
   session: null,     // { queue, index, time }
+  stats: { years: {}, seeded: false }, // podsumowanie roku: czas i odtworzenia (stats.js)
 };
 
 export const S = {

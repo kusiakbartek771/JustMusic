@@ -1,6 +1,7 @@
 // Silnik odtwarzania: kolejka, źródła (lokalne / YouTube / Spotify→YouTube),
 // korektor 10-pasmowy (Web Audio), Media Session (klawisze multimedialne, MPRIS, SMTC).
 import { S, emit, on, getTrack, remember, saveData, saveSettings, pushHistory, tracksOf } from './state.js';
+import * as stats from './stats.js';
 import { toast } from './ui.js';
 
 export const EQ_FREQS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
@@ -341,7 +342,7 @@ async function load(track, { autoplay = true, startAt = 0 } = {}) {
     const prevEl = audio;
     swapToSpare();
     stopEl(prevEl);
-    pushHistory(track.id);
+    pushHistory(track.id); stats.startTrack(track);
     rampId++;
     audio.volume = volumeValue();
     if (autoplay) playSafe();
@@ -371,7 +372,7 @@ async function load(track, { autoplay = true, startAt = 0 } = {}) {
     const a = audio;
     a.addEventListener('loadedmetadata', () => { a.currentTime = lead; }, { once: true });
   }
-  pushHistory(track.id);
+  pushHistory(track.id); stats.startTrack(track);
   // błędy odtwarzania obsługuje zdarzenie 'error' (odświeżenie / buforowanie)
   if (autoplay) playSafe();
 }
@@ -463,7 +464,7 @@ function startSpare(fadeSec) {
   emit('queue');
   emit('track', track);
   updateMediaSession(track);
-  pushHistory(track.id);
+  pushHistory(track.id); stats.startTrack(track);
   needBoost(track);
   if (fadeSec > 0) {
     audio.volume = 0;
@@ -569,7 +570,7 @@ let recovering = false;
 onActive('playing', () => { P.loading = false; emit('loading', false); emit('state'); });
 onActive('waiting', () => { P.loading = true; emit('loading', true); });
 onActive('canplay', () => { P.loading = false; emit('loading', false); });
-onActive('pause', () => emit('state'));
+onActive('pause', () => { stats.tick(audio.currentTime, false); stats.flush(); emit('state'); });
 onActive('play', () => emit('state'));
 onActive('durationchange', () => emit('time'));
 function finishTrack() {
@@ -651,6 +652,7 @@ onActive('timeupdate', () => {
   const now = performance.now();
   if (now - lastTime < 250) return;
   lastTime = now;
+  stats.tick(audio.currentTime, P.playing);
   emit('time');
   if (S.settings.playback.prefetch && !prefetched && audio.duration && audio.currentTime > audio.duration * 0.5) {
     prefetched = true;
@@ -966,6 +968,6 @@ if ('mediaSession' in navigator) {
   });
 }
 
-window.addEventListener('beforeunload', saveSession);
+window.addEventListener('beforeunload', () => { stats.flush(); saveSession(); });
 
 export function queueTracks() { return tracksOf(P.queue); }

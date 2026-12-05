@@ -69,6 +69,14 @@ function mergeLibrary(d) {
   cur.history = [...cur.history, ...(d.history || [])].sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 1000);
   cur.searches = [...new Set([...(cur.searches || []), ...(d.searches || [])])].slice(0, 50);
   for (const k of ['spMap', 'lufs', 'trim']) cur[k] = { ...(d[k] || {}), ...(cur[k] || {}) };
+  // podsumowanie roku: z każdego roku zostaje pełniejsza wersja (więcej przesłuchanego czasu)
+  if (d.stats?.years) {
+    cur.stats = cur.stats || { years: {}, seeded: true };
+    cur.stats.years = cur.stats.years || {};
+    for (const [y, v] of Object.entries(d.stats.years)) {
+      if (!cur.stats.years[y] || (v?.sec || 0) > (cur.stats.years[y].sec || 0)) cur.stats.years[y] = structuredClone(v);
+    }
+  }
 }
 
 /** Wczytuje kopię do stanu aplikacji (bez przeładowania interfejsu) */

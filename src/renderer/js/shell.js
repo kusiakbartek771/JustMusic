@@ -120,6 +120,7 @@ const NAV = [
   ['liked', 'heart', 'Polubione'],
   ['bookmarks', 'bookmark', 'Zakładki'],
   ['downloads', 'download', 'Pobrane'],
+  ['wrapped', 'sparkles', 'Podsumowanie roku'],
   ['import', 'link', 'Import (Spotify/YT)'],
 ];
 

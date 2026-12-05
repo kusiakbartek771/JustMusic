@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('jm', {
   load: () => call('app:load'),
   save: (name, data) => call('store:save', name, data),
   relaunch: () => call('app:relaunch'),
+  wrapped: { save: (rect, name) => call('wrapped:save', rect, name) },
   yt: {
     config: (c) => call('yt:config', c),
     status: () => call('yt:status'),

@@ -11,6 +11,7 @@ import {
 } from './actions.js';
 import { D, downloadTracks, cancelJob, retryJob, clearFinished, deleteDownload } from './downloads.js';
 import { addFolder, rescan, addFilesDialog } from './library.js';
+import { homeBanner } from './wrapped.js';
 
 const totalDur = (tracks) => tracks.reduce((a, t) => a + (t.duration || 0), 0);
 const playAll = (tracks, ctx, shuffle = false) => {
@@ -53,6 +54,7 @@ registerView('home', (root) => {
     S.data.playlists.length ? `${S.data.playlists.length} playlist` : null,
   ].filter(Boolean);
   wrap.append(h('p.page-sub', { text: stats.length ? stats.join(' · ') : 'Co dziś gramy?' }));
+  try { const wb = homeBanner(); if (wb) wrap.append(wb); } catch (e) { console.warn('[wrapped]', e); }
 
   if (S.ytStatus && !S.ytStatus.ready) {
     const b = h('div.banner.warn', { html: `${icon('alert')}<div class="grow"><b>Silnik YouTube (yt-dlp) nie jest zainstalowany.</b><br><span class="muted">Potrzebny do wyszukiwania, odtwarzania i pobierania z YouTube/Spotify. Instalacja zajmuje kilka sekund.</span></div>` });

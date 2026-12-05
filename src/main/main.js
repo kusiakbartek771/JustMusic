@@ -391,6 +391,20 @@ function setupIpc() {
     return fs.promises.readFile(r.filePaths[0], 'utf8');
   });
 
+  // podsumowanie roku: karta zapisana jako obraz PNG
+  handle('wrapped:save', async (rect, name) => {
+    const r0 = rect && typeof rect === 'object' ? rect : {};
+    const clamp = (v) => Math.max(0, Math.min(10000, Math.round(Number(v) || 0)));
+    const area = { x: clamp(r0.x), y: clamp(r0.y), width: clamp(r0.width), height: clamp(r0.height) };
+    if (!area.width || !area.height) throw new Error('Pusty obszar');
+    const img = await win.webContents.capturePage(area);
+    const safe = String(name || 'JustMusic.png').replace(/[^\w.\- ]+/g, '_');
+    const r = await dialog.showSaveDialog(win, { title: 'Zapisz podsumowanie roku', defaultPath: path.join(app.getPath('pictures'), safe), filters: [{ name: 'Obraz PNG', extensions: ['png'] }] });
+    if (r.canceled || !r.filePath) return null;
+    await fs.promises.writeFile(r.filePath, img.toPNG());
+    return r.filePath;
+  });
+
   handle('m3u:export', async (name, tracks) => {
     const r = await dialog.showSaveDialog(win, { title: 'Eksportuj playlistę', defaultPath: yt.sanitize(name) + '.m3u8', filters: [{ name: 'M3U', extensions: ['m3u8', 'm3u'] }] });
     if (r.canceled) return false;

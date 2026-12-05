@@ -20,6 +20,8 @@ import { setupCrashReports } from './crash.js';
 import { shouldOnboard, openOnboarding } from './onboarding.js';
 import './views.js';
 import './settings.js';
+import './wrapped.js';
+import { seedFromHistory } from './stats.js';
 
 async function boot() {
   await initState();
@@ -46,6 +48,7 @@ async function boot() {
   if (shouldOnboard()) setTimeout(openOnboarding, 300);
 
   await loadCached();
+  try { seedFromHistory(); } catch (e) { console.warn('[stats]', e); }
   player.restoreSession();
   navigate('home', null, { replace: true });
 
