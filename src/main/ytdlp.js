@@ -12,7 +12,33 @@ let version = null;
 let ffmpeg = null;
 let installing = null;
 
-const streamCache = new Map(); // ytId -> { url, expires }
+const streamCache = new Map(); // ytId -> { url, expires, … }
+const searchCache = new Map(); // zapytanie -> { list, at }
+const SEARCH_TTL = 15 * 60e3;
+
+// Adresy strumieni są ważne ~6 h – zapisujemy je na dysku, żeby po ponownym uruchomieniu
+// ostatnio grane utwory startowały od razu (bez ~3 s czekania na yt-dlp).
+const streamCacheFile = () => path.join(app.getPath('userData'), 'stream-cache.json');
+let streamCacheLoaded = false;
+let streamCacheTimer = null;
+function loadStreamCache() {
+  if (streamCacheLoaded) return;
+  streamCacheLoaded = true;
+  try {
+    const j = JSON.parse(fs.readFileSync(streamCacheFile(), 'utf8'));
+    const now = Date.now();
+    for (const [k, v] of Object.entries(j || {})) if (v && v.url && v.expires > now + 10 * 60e3) streamCache.set(k, v);
+  } catch {}
+}
+function saveStreamCache() {
+  clearTimeout(streamCacheTimer);
+  streamCacheTimer = setTimeout(() => {
+    const now = Date.now();
+    const out = {};
+    for (const [k, v] of streamCache) if (v.expires > now) out[k] = v;
+    fs.promises.writeFile(streamCacheFile(), JSON.stringify(out)).catch(() => {});
+  }, 2000);
+}
 
 function setConfig(c) {
   cfg = c || {};
@@ -189,6 +215,8 @@ function cleanMeta(rawTitle, channel) {
 
 function mapEntry(e) {
   if (!e || !e.id) return null;
+  // wyszukiwanie potrafi zwrócić kanał albo playlistę (ie_key YoutubeTab) – to nie są utwory
+  if ((e.ie_key && e.ie_key !== 'Youtube') || (e._type === 'url' && e.url && !/watch\?v=|\/shorts\/|youtu\.be\//.test(e.url)) || !/^[\w-]{11}$/.test(e.id)) return null;
   const { title, artist } = cleanMeta(e.title, e.channel || e.uploader || e.artist);
   return {
     id: 'yt:' + e.id,
@@ -206,6 +234,18 @@ function mapEntry(e) {
 
 async function search(query, limit = 25) {
   const n = Math.max(5, Math.min(60, limit | 0));
+  const key = `${cfg.searchMode || ''}|${n}|${String(query).trim().toLowerCase()}`;
+  const hit = searchCache.get(key);
+  if (hit && Date.now() - hit.at < SEARCH_TTL) return hit.list;
+  const list = await searchRaw(query, n);
+  if (list.length) {
+    searchCache.set(key, { list, at: Date.now() });
+    if (searchCache.size > 100) searchCache.delete(searchCache.keys().next().value);
+  }
+  return list;
+}
+
+async function searchRaw(query, n) {
   if (cfg.searchMode === 'music') {
     try {
       const url = `https://music.youtube.com/search?q=${encodeURIComponent(query)}#songs`;
@@ -241,6 +281,7 @@ async function fromUrl(url) {
 // którym yt-dlp pobrał adres). Strumień jest potem przekazywany przez proces główny.
 const pendingInfo = new Map();
 async function streamInfo(ytId, fresh = false) {
+  loadStreamCache();
   const c = streamCache.get(ytId);
   if (!fresh && c && c.expires > Date.now()) return c;
   if (!fresh && pendingInfo.has(ytId)) return pendingInfo.get(ytId);
@@ -265,6 +306,7 @@ async function streamInfo(ytId, fresh = false) {
     const info = { url, headers: fmt.http_headers || j.http_headers || {}, expires, mime, size, availableAt, chunk };
     streamCache.set(ytId, info);
     if (streamCache.size > 300) streamCache.delete(streamCache.keys().next().value);
+    saveStreamCache();
     return info;
   })();
   pendingInfo.set(ytId, p);
@@ -278,8 +320,6 @@ async function streamInfo(ytId, fresh = false) {
 // Proxy strumienia dla protokołu jm://app/yt?id=… (z obsługą Range = przewijanie).
 async function proxyStream(ytId, req, fresh = false) {
   const info = await streamInfo(ytId, fresh);
-  const wait = info.availableAt - Date.now();
-  if (wait > 0) await new Promise((r) => setTimeout(r, Math.min(wait + 250, 15000)));
   const headers = { ...info.headers };
   delete headers['Accept-Encoding'];
   // zakres o jaki prosi odtwarzacz, przycięty do rozmiaru kawałka (jak w yt-dlp)
@@ -289,7 +329,7 @@ async function proxyStream(ytId, req, fresh = false) {
   let end = m && m[2] ? Number(m[2]) : info.size ? info.size - 1 : NaN;
   if (Number.isFinite(end)) end = Math.min(end, start + info.chunk - 1);
   headers.Range = `bytes=${start}-${Number.isFinite(end) ? end : ''}`;
-  const res = await fetch(info.url, { headers, redirect: 'follow' });
+  const res = await fetchWhenReady(info, headers);
   if ((res.status === 403 || res.status === 410) && !fresh) {
     try { await res.body?.cancel(); } catch {}
     return proxyStream(ytId, req, true);
@@ -303,6 +343,43 @@ async function proxyStream(ytId, req, fresh = false) {
     if (v) out.set(h, v);
   }
   return new Response(res.body, { status: 206, headers: out });
+}
+
+// YouTube udostępnia świeży adres dopiero po kilku sekundach (available_at), ale zwykle wcześniej niż
+// podaje – zamiast czekać na zapas pytamy co 300 ms, aż przestanie zwracać 403.
+async function fetchWhenReady(info, headers) {
+  for (;;) {
+    const res = await fetch(info.url, { headers, redirect: 'follow' });
+    const left = info.availableAt + 1500 - Date.now();
+    if (res.status !== 403 || left <= 0) return res;
+    try { await res.body?.cancel(); } catch {}
+    await new Promise((r) => setTimeout(r, Math.min(300, left)));
+  }
+}
+
+// Wstępne przygotowanie adresów (wyniki wyszukiwania, najechanie myszą, następne w kolejce).
+// Najwyżej 2 procesy yt-dlp naraz, najnowsze prośby mają pierwszeństwo.
+const warmQueue = [];
+let warmRunning = 0;
+function warm(ids) {
+  loadStreamCache();
+  for (const id of [].concat(ids || []).reverse()) {
+    if (!id || typeof id !== 'string') continue;
+    const c = streamCache.get(id);
+    if ((c && c.expires > Date.now() + 10 * 60e3) || pendingInfo.has(id)) continue;
+    const i = warmQueue.indexOf(id);
+    if (i >= 0) warmQueue.splice(i, 1);
+    warmQueue.unshift(id);
+  }
+  warmQueue.length = Math.min(warmQueue.length, 12);
+  pumpWarm();
+}
+function pumpWarm() {
+  while (warmRunning < 2 && warmQueue.length && bin) {
+    const id = warmQueue.shift();
+    warmRunning++;
+    streamInfo(id).catch(() => {}).finally(() => { warmRunning--; pumpWarm(); });
+  }
 }
 
 async function stream(ytId, fresh = false) {
@@ -561,15 +638,13 @@ async function loudness({ file, ytId }) {
     p.stdin.on('error', () => {});
     try {
       const info = await streamInfo(ytId);
-      const wait = info.availableAt - Date.now();
-      if (wait > 0) await new Promise((r) => setTimeout(r, Math.min(wait + 250, 15000)));
       const headers = { ...info.headers };
       delete headers['Accept-Encoding'];
       const step = Math.min(info.chunk || 10485760, 10485760);
       let pos = 0;
       for (let i = 0; i < 40; i++) {
         headers.Range = `bytes=${pos}-${pos + step - 1}`;
-        const res = await fetch(info.url, { headers, redirect: 'follow' });
+        const res = await fetchWhenReady(info, headers);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const buf = Buffer.from(await res.arrayBuffer());
         if (p.exitCode !== null || p.stdin.destroyed) break;
@@ -588,4 +663,4 @@ async function loudness({ file, ytId }) {
   return v;
 }
 
-module.exports = { loudness, setConfig, detect, status, install, search, fromUrl, stream, proxyStream, resolve, download, cancel, cache, cacheInfo, cacheClear, sanitize };
+module.exports = { warm, loudness, setConfig, detect, status, install, search, fromUrl, stream, proxyStream, resolve, download, cancel, cache, cacheInfo, cacheClear, sanitize };

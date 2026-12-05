@@ -344,6 +344,7 @@ function setupIpc() {
   handle('yt:search', (q, n) => yt.search(q, n));
   handle('yt:url', (url) => yt.fromUrl(url));
   handle('yt:stream', (id, fresh) => yt.stream(id, fresh));
+  handle('yt:warm', (ids) => yt.warm(ids));
   handle('yt:resolve', (t) => yt.resolve(t));
   handle('yt:cache', (id) => yt.cache(id));
   handle('yt:loudness', (src) => yt.loudness(src || {}));

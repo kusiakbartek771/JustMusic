@@ -654,15 +654,28 @@ onActive('timeupdate', () => {
   lastTime = now;
   stats.tick(audio.currentTime, P.playing);
   emit('time');
-  if (S.settings.playback.prefetch && !prefetched && audio.duration && audio.currentTime > audio.duration * 0.5) {
+  // adres następnego utworu przygotowujemy już po kilku sekundach (jest ważny ~6 h)
+  if (S.settings.playback.prefetch && !prefetched && audio.duration && audio.currentTime > Math.min(8, audio.duration * 0.5)) {
     prefetched = true;
     const n = peekNext();
-    if (n && n.source !== 'local' && !S.data.downloads[n.id]) ytIdFor(n).then((id) => window.jm.yt.stream(id)).catch(() => {});
+    if (n && n.source !== 'local' && !S.data.downloads[n.id]) ytIdFor(n).then((id) => window.jm.yt.warm([id])).catch(() => {});
   }
   if (now - lastSessionSave > 5000) saveSession();
 });
 
 // ---------------- sterowanie ----------------
+/** Przygotowuje z wyprzedzeniem adresy strumieni (wyniki wyszukiwania, najechanie na utwór). */
+export function warmTracks(tracks) {
+  if (S.settings.playback.prefetch === false || !window.jm.yt.warm) return;
+  const ids = [];
+  for (const t of tracks || []) {
+    if (!t || t.source === 'local' || S.data.downloads[t.id]) continue;
+    const id = t.ytId || (t.source === 'spotify' ? S.data.spMap[t.spotifyId] : null);
+    if (id) ids.push(id);
+  }
+  if (ids.length) window.jm.yt.warm(ids).catch(() => {});
+}
+
 export function playTracks(tracks, start = 0, context = null) {
   if (!tracks.length) return;
   tracks.forEach(remember);

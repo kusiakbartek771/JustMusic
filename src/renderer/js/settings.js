@@ -263,7 +263,7 @@ const SECTIONS = {
       rangeRow('Płynne wyciszanie (pauza/wznowienie)', null, pb, 'fadeMs', 0, 1000, 50, ' ms'),
       rangeRow('Krok przewijania (Shift+←/→)', null, pb, 'seekStep', 5, 30, 5, ' s'),
       toggleRow('Wznawiaj ostatnią sesję', 'Po uruchomieniu przywraca kolejkę i pozycję utworu.', pb, 'resume'),
-      toggleRow('Wstępne ładowanie następnego utworu', 'Szybsze przejścia między utworami z YouTube.', pb, 'prefetch'),
+      toggleRow('Wstępne ładowanie utworów', 'Utwory z YouTube startują szybciej: adres jest szykowany dla wyników wyszukiwania, utworu pod kursorem i następnego w kolejce.', pb, 'prefetch'),
     ));
     body.append(group('Dane',
       row('Historia odtwarzania', `${S.data.history.length} wpisów`, btn('Wyczyść', { cls: 'sm', onClick: () => { S.data.history = []; saveData(); toast('Wyczyszczono historię'); refresh(); } })),

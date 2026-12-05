@@ -242,6 +242,7 @@ registerView('search', (root, param) => {
     );
     tl = TrackList({ tracks: list, showAlbum: false, context: { type: 'search', q } });
     results.append(tl.el);
+    player.warmTracks(list.slice(0, 3));
   }).catch((e) => {
     if (!alive) return;
     results.replaceChildren(errorBox(e));

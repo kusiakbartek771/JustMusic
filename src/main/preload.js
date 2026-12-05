@@ -32,6 +32,7 @@ contextBridge.exposeInMainWorld('jm', {
     search: (q, n) => call('yt:search', q, n),
     fromUrl: (url) => call('yt:url', url),
     stream: (id, fresh) => call('yt:stream', id, fresh),
+    warm: (ids) => call('yt:warm', ids),
     resolve: (t) => call('yt:resolve', t),
     cache: (id) => call('yt:cache', id),
     loudness: (src) => call('yt:loudness', src),

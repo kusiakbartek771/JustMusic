@@ -163,6 +163,21 @@ export function TrackList(o) {
     schedule();
   });
 
+  // najechanie na utwór (chwilę) albo pierwsze kliknięcie – adres strumienia szykujemy, zanim padnie dwuklik
+  let hoverTimer = null, hoverIdx = -1;
+  body.addEventListener('mouseover', (e) => {
+    const i = idxOf(e);
+    if (i === hoverIdx) return;
+    hoverIdx = i;
+    clearTimeout(hoverTimer);
+    if (i >= 0) hoverTimer = setTimeout(() => player.warmTracks([tracks[i]]), 250);
+  });
+  body.addEventListener('mouseleave', () => { clearTimeout(hoverTimer); hoverIdx = -1; });
+  body.addEventListener('mousedown', (e) => {
+    const i = idxOf(e);
+    if (i >= 0) player.warmTracks([tracks[i]]);
+  });
+
   body.addEventListener('dblclick', (e) => {
     const i = idxOf(e);
     if (i >= 0 && !e.target.closest('button')) playFrom(i);
