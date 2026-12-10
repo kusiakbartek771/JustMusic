@@ -79,6 +79,28 @@
       ]
     },
     {
+      "id": "justbot",
+      "name": "JustBot (Discord)",
+      "version": "1.0.0",
+      "author": "JustMusic",
+      "icon": "discord",
+      "tags": [
+        "discord",
+        "bot",
+        "muzyka",
+        "społeczność"
+      ],
+      "short": "Steruj muzyką JustBota na kanale głosowym Discorda prosto z JustMusic.",
+      "description": "• przycisk „Przenieś na Discorda”: bieżący utwór (od tego samego miejsca) i kolejka grają dalej na Twoim kanale głosowym, a JustMusic się wycisza\n• „Zagraj na Discordzie” i „Dodaj do kolejki JustBota” w menu każdego utworu i playlisty\n• widok JustBot: co gra bot, pasek postępu, pauza, pomijanie, głośność, pętla, filtry (bass boost, nightcore, 8D…), autoodtwarzanie, kolejka z przestawianiem i usuwaniem, wyszukiwarka\n• znacznik na pasku tytułu z utworem, który gra na Discordzie\n• polecenia do skrótów klawiszowych (OhManyKeybinds)\nWymaga JustBota na serwerze: wpisz /justmusic na Discordzie i wklej klucz w ustawieniach wtyczki.",
+      "main": "index.js",
+      "style": "style.css",
+      "files": [
+        "index.js",
+        "manifest.json",
+        "style.css"
+      ]
+    },
+    {
       "id": "lyrics",
       "name": "PlsSomeText",
       "version": "1.2.0",

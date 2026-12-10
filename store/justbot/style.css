@@ -1,0 +1,29 @@
+.jb { padding: 24px; max-width: 960px; }
+.jb h1 { margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+.jb h1 img { width: 34px; height: 34px; border-radius: 50%; }
+.jb .jb-sub { opacity: .7; margin: 0 0 18px; }
+.jb .jb-card { display: flex; gap: 18px; align-items: center; padding: 16px; border-radius: 16px; background: var(--surface-2, rgba(255,255,255,.05)); margin-bottom: 16px; }
+.jb .jb-cover { width: 120px; height: 120px; border-radius: 12px; object-fit: cover; flex: none; background: rgba(0,0,0,.2); }
+.jb .jb-info { flex: 1; min-width: 0; }
+.jb .jb-title { font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jb .jb-artist { opacity: .75; margin: 2px 0 10px; }
+.jb .jb-progress { display: flex; align-items: center; gap: 10px; font-size: 12px; opacity: .85; font-variant-numeric: tabular-nums; }
+.jb .jb-progress input { flex: 1; }
+.jb .jb-controls { display: flex; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.jb .jb-controls .icon-btn.on { color: var(--accent); }
+.jb .jb-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 16px; }
+.jb .jb-row label { display: flex; align-items: center; gap: 8px; font-size: 13px; opacity: .9; }
+.jb .jb-vol { width: 140px; }
+.jb .jb-search { display: flex; gap: 8px; margin: 18px 0 8px; }
+.jb .jb-search input { flex: 1; }
+.jb .jb-list { display: flex; flex-direction: column; gap: 4px; }
+.jb .jb-item { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; }
+.jb .jb-item:hover { background: var(--surface-2, rgba(255,255,255,.05)); }
+.jb .jb-item img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; flex: none; }
+.jb .jb-item .jb-t { flex: 1; min-width: 0; }
+.jb .jb-item .jb-t b, .jb .jb-item .jb-t small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jb .jb-item .jb-t small { opacity: .65; }
+.jb .jb-item .jb-n { width: 26px; text-align: right; opacity: .5; font-variant-numeric: tabular-nums; }
+.jb .jb-item .jb-d { opacity: .6; font-size: 12px; font-variant-numeric: tabular-nums; }
+.jb .jb-empty { padding: 30px; text-align: center; opacity: .7; border-radius: 16px; background: var(--surface-2, rgba(255,255,255,.05)); }
+.jb h3 { margin: 20px 0 8px; }
