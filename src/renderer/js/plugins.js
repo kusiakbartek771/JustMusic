@@ -245,6 +245,24 @@ function makeApi(p, disposers) {
   return api;
 }
 
+const url = (p) => `jm://app/plugins/${p.id}/${p.main}?v=${Date.now()}`;
+// Import pluginu z jedną ponowną próbą (np. pliki dopiero co się zapisały) i zrozumiałym błędem, gdy pliku brak.
+async function loadModule(p) {
+  try {
+    return await import(url(p));
+  } catch (e) {
+    if (e instanceof SyntaxError) throw e;
+    await new Promise((r) => setTimeout(r, 600));
+    try {
+      return await import(url(p));
+    } catch (e2) {
+      const res = await fetch(url(p)).catch(() => null);
+      if (res && !res.ok) throw new Error(`brak pliku ${p.main} (HTTP ${res.status}) – odinstaluj i zainstaluj plugin ponownie`);
+      throw e2;
+    }
+  }
+}
+
 async function activate(p) {
   if (plugins.active.has(p.id)) return;
   const disposers = [];
@@ -255,7 +273,7 @@ async function activate(p) {
       document.head.append(styleEl);
       disposers.push(() => styleEl.remove());
     }
-    const mod = await import(`jm://app/plugins/${p.id}/${p.main}?v=${Date.now()}`);
+    const mod = await loadModule(p);
     const ret = await mod.default?.(makeApi(p, disposers));
     if (typeof ret === 'function') disposers.push(ret);
     plugins.errors.delete(p.id);

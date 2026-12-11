@@ -32,7 +32,7 @@ function readDir(base) {
   let entries = [];
   try { entries = fs.readdirSync(base, { withFileTypes: true }); } catch { return out; }
   for (const e of entries) {
-    if (!e.isDirectory()) continue;
+    if (!e.isDirectory() || /\.(installing|old)$/.test(e.name)) continue;
     const dir = path.join(base, e.name);
     try {
       out.push({ ...readManifest(dir), dir });
@@ -53,7 +53,8 @@ function list() {
 }
 
 function dirOf(id) {
-  if (!dirs.size) list();
+  // brak w pamięci (np. plugin doinstalowany w międzyczasie) – przeczytaj folder jeszcze raz
+  if (!dirs.has(id)) list();
   return dirs.get(id) || null;
 }
 
@@ -98,7 +99,15 @@ function safeRel(file) {
   return n;
 }
 
-async function install(id, remoteUrl) {
+// Instalacje po kolei – dwa kliknięcia „Pobierz” naraz nie mogą sobie nawzajem kasować plików.
+let queue = Promise.resolve();
+function install(id, remoteUrl) {
+  const run = queue.then(() => installNow(id, remoteUrl));
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function installNow(id, remoteUrl) {
   const { items } = await catalog(remoteUrl);
   const p = items.find((x) => x.id === id);
   if (!p) throw new Error('Nie znaleziono pluginu w sklepie');
@@ -121,9 +130,14 @@ async function install(id, remoteUrl) {
     } else {
       fs.cpSync(path.join(catalogDir, safeId), tmp, { recursive: true });
     }
-    readManifest(tmp); // walidacja
-    fs.rmSync(target, { recursive: true, force: true });
-    fs.renameSync(tmp, target);
+    const m = readManifest(tmp); // walidacja
+    if (!fs.existsSync(path.join(tmp, safeRel(m.main)))) throw new Error(`W paczce pluginu brakuje pliku ${m.main}`);
+    // podmiana z jak najkrótszą przerwą: stary folder na bok, nowy na jego miejsce, dopiero potem kasowanie starego
+    const old = target + '.old';
+    fs.rmSync(old, { recursive: true, force: true });
+    if (fs.existsSync(target)) fs.renameSync(target, old);
+    try { fs.renameSync(tmp, target); } catch (e) { if (fs.existsSync(old)) fs.renameSync(old, target); throw e; }
+    fs.rmSync(old, { recursive: true, force: true });
   } catch (e) {
     fs.rmSync(tmp, { recursive: true, force: true });
     throw e;
