@@ -7,7 +7,7 @@ i pełna customizacja wyglądu. Działa na **Windows, Linux i macOS**. Wszystkie
 
 | | |
 |---|---|
-| 📥 **Import** | playlisty YouTube / YouTube Music (także kilka naraz, polubione z konta), Spotify, M3U |
+| 📥 **Import** | playlisty YouTube / YouTube Music (także kilka naraz, polubione z konta), Spotify, M3U, CSV/TXT (Exportify, TuneMyMusic, Soundiiz, „Wykonawca - Tytuł”) |
 | 🔎 **Wyszukiwarka** | YouTube / YouTube Music + Twoja biblioteka + playlisty w jednym miejscu, historia wyszukiwań, wklejanie linków |
 | 🟢 **Spotify** | import playlist, albumów, utworów i wykonawców – utwory są automatycznie dopasowywane do nagrań z YouTube (bez Premium) |
 | ⬇️ **Pobieranie** | M4A / MP3 / OPUS, kolejka z postępem, równoległe pobieranie, czyste tagi i okładki, odtwarzanie offline |
@@ -96,6 +96,11 @@ JustMusic odczytuje **tylko metadane** (tytuł, wykonawca, długość) i dopasow
 na YouTube (dopasowania są zapamiętywane). Bez kluczy API import działa dla publicznych playlist
 do ~50 utworów. Dla pełnych playlist dodaj darmowe klucze w **Ustawienia → Spotify**
 (developer.spotify.com/dashboard → Create app).
+
+Pełne playlisty bez kluczy: wyeksportuj playlistę do pliku CSV (np. Exportify, TuneMyMusic, Soundiiz)
+i wczytaj ją w **Import → Plik CSV / TXT**. Rozpoznawane kolumny: tytuł (np. „Track Name”), wykonawca,
+album, długość, identyfikator Spotify i „Playlist name” (kilka playlist w jednym pliku).
+Plik TXT: jeden utwór w linii, „Wykonawca - Tytuł”.
 
 ## Struktura projektu
 

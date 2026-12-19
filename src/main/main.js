@@ -8,6 +8,7 @@ const { Readable } = require('stream');
 const store = require('./store');
 const yt = require('./ytdlp');
 const spotify = require('./spotify');
+const csvimport = require('./csvimport');
 const library = require('./library');
 const plugins = require('./plugins');
 const system = require('./system');
@@ -439,6 +440,26 @@ function setupIpc() {
     const localPaths = entries.filter((e) => !/^https?:/.test(e.ref)).map((e) => e.ref);
     const local = await library.addFiles(localPaths);
     return { name: path.basename(file).replace(/\.m3u8?$/i, ''), local, urls: entries.filter((e) => /^https?:/.test(e.ref)) };
+  });
+
+  handle('csv:import', async () => {
+    const r = await dialog.showOpenDialog(win, {
+      title: 'Importuj playlistę z pliku CSV / TXT', properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'CSV, TSV, TXT', extensions: ['csv', 'tsv', 'txt'] }],
+    });
+    if (r.canceled) return null;
+    const playlists = [];
+    const errors = [];
+    for (const file of r.filePaths) {
+      try {
+        const st = await fs.promises.stat(file);
+        if (st.size > 20 * 1024 * 1024) throw new Error(`${path.basename(file)}: plik jest za duży (ponad 20 MB)`);
+        playlists.push(...csvimport.parseFile(file, await fs.promises.readFile(file, 'utf8')));
+      } catch (e) {
+        errors.push(e.message);
+      }
+    }
+    return { playlists, errors };
   });
 
   handle('plugins:list', () => plugins.list());

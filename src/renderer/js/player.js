@@ -298,10 +298,14 @@ const mediaUrl = (p) => `jm://app/media?p=${encodeURIComponent(p)}`;
 async function ytIdFor(track) {
   if (track.ytId) return track.ytId;
   if (track.source === 'spotify') {
-    const cached = S.data.spMap[track.spotifyId];
-    if (cached) return cached;
-    const id = await window.jm.yt.resolve({ title: track.title, artist: track.artist, duration: track.duration });
+    const id = S.data.spMap[track.spotifyId] || (await window.jm.yt.resolve({ title: track.title, artist: track.artist, duration: track.duration }));
     S.data.spMap[track.spotifyId] = id;
+    // utwory z pliku CSV/TXT nie mają okładki – bierzemy miniaturę dopasowanego nagrania
+    if (!track.thumb) {
+      track.thumb = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+      const saved = S.data.tracks[track.id];
+      if (saved && !saved.thumb) saved.thumb = track.thumb;
+    }
     saveData();
     return id;
   }

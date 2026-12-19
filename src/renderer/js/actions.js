@@ -128,7 +128,7 @@ export async function exportPlaylist(name, tracks) {
   const list = tracks.map((t) => ({
     title: t.title, artist: t.artist, duration: t.duration,
     path: t.path || S.data.downloads[t.id] || null,
-    url: t.ytId ? `https://www.youtube.com/watch?v=${t.ytId}` : t.spotifyId ? `https://open.spotify.com/track/${t.spotifyId}` : '',
+    url: t.ytId ? `https://www.youtube.com/watch?v=${t.ytId}` : isSpotifyId(t.spotifyId) ? `https://open.spotify.com/track/${t.spotifyId}` : '',
   }));
   const file = await window.jm.m3u.export(name, list);
   if (file) toast('Wyeksportowano playlistę');
@@ -149,6 +149,29 @@ export async function importM3U() {
     if (!tracks.length) return toast('Nie znaleziono utworów w pliku', { error: true });
     if (r.local.length) await (await import('./library.js')).loadCached();
     await createPlaylist({ name: r.name, tracks, open: true });
+  } catch (e) {
+    toast(e.message, { error: true });
+  }
+}
+
+// utwory z pliku CSV/TXT bez identyfikatora Spotify mają własny klucz dopasowania – to nie jest link do Spotify
+const isSpotifyId = (id) => /^[A-Za-z0-9]{22}$/.test(id || '');
+
+export async function importCSV() {
+  try {
+    const r = await window.jm.csv.import();
+    if (!r) return;
+    for (const e of r.errors) toast(e, { error: true });
+    if (!r.playlists.length) {
+      if (!r.errors.length) toast('Nie znaleziono utworów w pliku', { error: true });
+      return;
+    }
+    const one = r.playlists.length === 1;
+    let pl = null;
+    for (const p of r.playlists) pl = await createPlaylist({ name: p.name, tracks: p.tracks, silent: !one, open: one });
+    const n = r.playlists.reduce((a, p) => a + p.tracks.length, 0);
+    if (!one) toast(`Zaimportowano ${r.playlists.length} playlist (${n} utworów)`);
+    return pl;
   } catch (e) {
     toast(e.message, { error: true });
   }
@@ -251,7 +274,7 @@ export function trackMenu(tracks, { playlistId = null, onRemove = null } = {}) {
     single && t.artist ? { label: `Wykonawca: ${t.artist.split(',')[0]}`, icon: 'user', onClick: () => navigate('artist', { name: t.artist.split(',')[0].trim() }) } : null,
     single && t.album && t.source === 'local' ? { label: 'Przejdź do albumu', icon: 'disc', onClick: () => navigate('collection', { type: 'album', key: t.album }) } : null,
     single && t.ytId ? { label: 'Otwórz w YouTube', icon: 'external', onClick: () => window.jm.shell.external(`https://www.youtube.com/watch?v=${t.ytId}`) } : null,
-    single && (t.ytId || t.spotifyId) ? { label: 'Kopiuj link', icon: 'copy', onClick: () => { navigator.clipboard.writeText(t.ytId ? `https://youtu.be/${t.ytId}` : `https://open.spotify.com/track/${t.spotifyId}`); toast('Skopiowano link'); } } : null,
+    single && (t.ytId || isSpotifyId(t.spotifyId)) ? { label: 'Kopiuj link', icon: 'copy', onClick: () => { navigator.clipboard.writeText(t.ytId ? `https://youtu.be/${t.ytId}` : `https://open.spotify.com/track/${t.spotifyId}`); toast('Skopiowano link'); } } : null,
   ];
   if (extraItems.size) {
     items.push({ sep: true });

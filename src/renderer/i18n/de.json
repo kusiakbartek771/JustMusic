@@ -746,7 +746,6 @@
  "Nic jeszcze nie pobrano. Kliknij ⋯ przy utworze → Pobierz.": "Noch nichts heruntergeladen. Klicke ⋯ neben einem Titel → Herunterladen.",
  "Usuń plik z dysku": "Datei von der Festplatte löschen",
  "Pobrane utwory": "Heruntergeladene Titel",
- "Przenieś swoją muzykę z YouTube, YouTube Music, Spotify albo z pliku M3U.": "Bring deine Musik von YouTube, YouTube Music, Spotify oder aus einer M3U-Datei mit.",
  "Plik M3U": "M3U-Datei",
  "Import playlisty z pliku M3U / M3U8": "Playlist aus einer M3U- / M3U8-Datei importieren",
  "Obsługuje pliki z Winampa, VLC, foobar2000, AIMP i innych. Lokalne pliki trafią do biblioteki, a linki YouTube do playlisty.": "Unterstützt Dateien aus Winamp, VLC, foobar2000, AIMP und anderen. Lokale Dateien landen in der Bibliothek, YouTube-Links in der Playlist.",
@@ -1507,5 +1506,15 @@
  "Podsumowanie roku {0} zostanie usunięte. Tego nie da się cofnąć.": "Der Rückblick {0} wird gelöscht. Das lässt sich nicht rückgängig machen.",
  "Twoje podsumowanie {0} jest gotowe": "Dein Jahresrückblick {0} ist fertig",
  "{0} minut muzyki · utwór roku: {1}": "{0} Minuten Musik · Titel des Jahres: {1}",
- "Zapisz podsumowanie roku": "Jahresrückblick speichern"
+ "Zapisz podsumowanie roku": "Jahresrückblick speichern",
+ "Przenieś swoją muzykę z YouTube, YouTube Music, Spotify albo z pliku M3U lub CSV.": "Bring deine Musik von YouTube, YouTube Music, Spotify oder aus einer M3U- oder CSV-Datei mit.",
+ "Plik CSV / TXT": "CSV-/TXT-Datei",
+ "Import playlisty z pliku CSV lub TXT": "Playlist aus einer CSV- oder TXT-Datei importieren",
+ "Bez limitu utworów i bez kluczy Spotify. Każdy utwór zostanie dopasowany do nagrania na YouTube, tak jak przy imporcie ze Spotify. Możesz wybrać kilka plików naraz.": "Ohne Titellimit und ohne Spotify-Schlüssel. Jeder Titel wird wie beim Spotify-Import einer YouTube-Aufnahme zugeordnet. Du kannst mehrere Dateien auf einmal wählen.",
+ "Wybierz plik CSV / TXT": "CSV-/TXT-Datei wählen",
+ "Plik z nagłówkami w pierwszym wierszu, np. z Exportify, TuneMyMusic albo Soundiiz. Potrzebna jest kolumna z tytułem (np. „Track Name”); wykonawca, album i długość są mile widziane. Jeśli plik ma kolumnę „Playlist name”, powstanie kilka playlist.": "Eine Datei mit Spaltennamen in der ersten Zeile, z. B. aus Exportify, TuneMyMusic oder Soundiiz. Eine Titelspalte ist nötig (z. B. „Track Name“); Interpret, Album und Dauer helfen. Hat die Datei eine Spalte „Playlist name“, entstehen mehrere Playlists.",
+ "Jeden utwór w linii, w formacie „Wykonawca - Tytuł”. Nazwa pliku będzie nazwą playlisty.": "Ein Titel pro Zeile im Format „Interpret - Titel“. Der Dateiname wird zum Namen der Playlist.",
+ "Zaimportowano {0} playlist ({1} utworów)": "{0} Playlists importiert ({1} Titel)",
+ "{0}: nie znaleziono kolumny z tytułem utworu. Plik powinien mieć w pierwszym wierszu nagłówki, np. „Track Name” i „Artist Name”.": "{0}: keine Spalte mit dem Titel gefunden. Die erste Zeile sollte Spaltennamen wie „Track Name“ und „Artist Name“ enthalten.",
+ "{0}: plik jest za duży (ponad 20 MB)": "{0}: Die Datei ist zu groß (über 20 MB)"
 }

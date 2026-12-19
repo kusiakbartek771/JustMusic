@@ -7,7 +7,7 @@ import { TrackList } from './tracklist.js';
 import * as player from './player.js';
 import {
   createPlaylist, getPlaylist, renamePlaylist, editDescription, deletePlaylist, duplicatePlaylist, exportPlaylist,
-  toggleBookmark, findBookmark, removeBookmark, playMoment, playlistSubmenu, importM3U,
+  toggleBookmark, findBookmark, removeBookmark, playMoment, playlistSubmenu, importM3U, importCSV,
 } from './actions.js';
 import { D, downloadTracks, cancelJob, retryJob, clearFinished, deleteDownload } from './downloads.js';
 import { addFolder, rescan, addFilesDialog } from './library.js';
@@ -777,9 +777,9 @@ registerView('import', (root, param) => {
   const tab = param?.tab || (url ? (/spotify/.test(url) ? 'spotify' : 'youtube') : 'youtube');
   const pad = h('div.view-pad');
   root.append(pad);
-  pad.append(h('h1.page-title', { text: 'Import' }), h('p.page-sub', { text: 'Przenieś swoją muzykę z YouTube, YouTube Music, Spotify albo z pliku M3U.' }));
+  pad.append(h('h1.page-title', { text: 'Import' }), h('p.page-sub', { text: 'Przenieś swoją muzykę z YouTube, YouTube Music, Spotify albo z pliku M3U lub CSV.' }));
   const tabs = h('div.import-tabs');
-  for (const [k, ic, label] of [['youtube', 'video', 'YouTube / YT Music'], ['spotify', 'link', 'Spotify'], ['m3u', 'file', 'Plik M3U']]) {
+  for (const [k, ic, label] of [['youtube', 'video', 'YouTube / YT Music'], ['spotify', 'link', 'Spotify'], ['m3u', 'file', 'Plik M3U'], ['csv', 'listMusic', 'Plik CSV / TXT']]) {
     tabs.append(h('button.import-tab' + (k === tab ? '.on' : ''), { html: `${icon(ic)}<span>${label}</span>`, on: { click: () => navigate('import', { tab: k }, { replace: true }) } }));
   }
   pad.append(tabs);
@@ -790,6 +790,15 @@ registerView('import', (root, param) => {
   if (tab === 'm3u') {
     pad.append(h('div.banner', { html: `${icon('file')}<div class="grow"><b>Import playlisty z pliku M3U / M3U8</b><br><span class="muted">Obsługuje pliki z Winampa, VLC, foobar2000, AIMP i innych. Lokalne pliki trafią do biblioteki, a linki YouTube do playlisty.</span></div>` }),
       btn('Wybierz plik M3U', { primary: true, icon: 'upload', onClick: importM3U }));
+    return;
+  }
+
+  if (tab === 'csv') {
+    pad.append(h('div.banner', { html: `${icon('listMusic')}<div class="grow"><b>Import playlisty z pliku CSV lub TXT</b><br><span class="muted">Bez limitu utworów i bez kluczy Spotify. Każdy utwór zostanie dopasowany do nagrania na YouTube, tak jak przy imporcie ze Spotify. Możesz wybrać kilka plików naraz.</span></div>` }),
+      btn('Wybierz plik CSV / TXT', { primary: true, icon: 'upload', onClick: importCSV }),
+      h('div.group', { style: { marginTop: '18px' } },
+        h('div.setting', null, h('div.lbl', { html: '<b>CSV</b><small>Plik z nagłówkami w pierwszym wierszu, np. z Exportify, TuneMyMusic albo Soundiiz. Potrzebna jest kolumna z tytułem (np. „Track Name”); wykonawca, album i długość są mile widziane. Jeśli plik ma kolumnę „Playlist name”, powstanie kilka playlist.</small>' })),
+        h('div.setting', null, h('div.lbl', { html: '<b>TXT</b><small>Jeden utwór w linii, w formacie „Wykonawca - Tytuł”. Nazwa pliku będzie nazwą playlisty.</small>' }))));
     return;
   }
 

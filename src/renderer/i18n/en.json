@@ -746,7 +746,6 @@
  "Nic jeszcze nie pobrano. Kliknij ⋯ przy utworze → Pobierz.": "Nothing downloaded yet. Click ⋯ next to a track → Download.",
  "Usuń plik z dysku": "Delete file from disk",
  "Pobrane utwory": "Downloaded tracks",
- "Przenieś swoją muzykę z YouTube, YouTube Music, Spotify albo z pliku M3U.": "Bring your music over from YouTube, YouTube Music, Spotify or an M3U file.",
  "Plik M3U": "M3U file",
  "Import playlisty z pliku M3U / M3U8": "Import a playlist from an M3U / M3U8 file",
  "Obsługuje pliki z Winampa, VLC, foobar2000, AIMP i innych. Lokalne pliki trafią do biblioteki, a linki YouTube do playlisty.": "Supports files from Winamp, VLC, foobar2000, AIMP and others. Local files go to the library and YouTube links to the playlist.",
@@ -1507,5 +1506,15 @@
  "Podsumowanie roku {0} zostanie usunięte. Tego nie da się cofnąć.": "The {0} summary will be deleted. This can't be undone.",
  "Twoje podsumowanie {0} jest gotowe": "Your {0} year in review is ready",
  "{0} minut muzyki · utwór roku: {1}": "{0} minutes of music · track of the year: {1}",
- "Zapisz podsumowanie roku": "Save year in review"
+ "Zapisz podsumowanie roku": "Save year in review",
+ "Przenieś swoją muzykę z YouTube, YouTube Music, Spotify albo z pliku M3U lub CSV.": "Bring your music over from YouTube, YouTube Music, Spotify or an M3U or CSV file.",
+ "Plik CSV / TXT": "CSV / TXT file",
+ "Import playlisty z pliku CSV lub TXT": "Import a playlist from a CSV or TXT file",
+ "Bez limitu utworów i bez kluczy Spotify. Każdy utwór zostanie dopasowany do nagrania na YouTube, tak jak przy imporcie ze Spotify. Możesz wybrać kilka plików naraz.": "No track limit and no Spotify keys needed. Each track is matched to a YouTube recording, just like a Spotify import. You can pick several files at once.",
+ "Wybierz plik CSV / TXT": "Choose CSV / TXT file",
+ "Plik z nagłówkami w pierwszym wierszu, np. z Exportify, TuneMyMusic albo Soundiiz. Potrzebna jest kolumna z tytułem (np. „Track Name”); wykonawca, album i długość są mile widziane. Jeśli plik ma kolumnę „Playlist name”, powstanie kilka playlist.": "A file with headers in the first row, e.g. from Exportify, TuneMyMusic or Soundiiz. A title column is required (e.g. “Track Name”); artist, album and duration help. If the file has a “Playlist name” column, several playlists are created.",
+ "Jeden utwór w linii, w formacie „Wykonawca - Tytuł”. Nazwa pliku będzie nazwą playlisty.": "One track per line, as “Artist - Title”. The file name becomes the playlist name.",
+ "Zaimportowano {0} playlist ({1} utworów)": "Imported {0} playlists ({1} tracks)",
+ "{0}: nie znaleziono kolumny z tytułem utworu. Plik powinien mieć w pierwszym wierszu nagłówki, np. „Track Name” i „Artist Name”.": "{0}: no track title column found. The first row should contain headers such as “Track Name” and “Artist Name”.",
+ "{0}: plik jest za duży (ponad 20 MB)": "{0}: the file is too large (over 20 MB)"
 }

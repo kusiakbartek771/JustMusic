@@ -61,6 +61,9 @@ contextBridge.exposeInMainWorld('jm', {
     export: (name, tracks) => call('m3u:export', name, tracks),
     import: () => call('m3u:import'),
   },
+  csv: {
+    import: () => call('csv:import'),
+  },
   plugins: {
     list: () => call('plugins:list'),
     openFolder: () => call('plugins:openFolder'),

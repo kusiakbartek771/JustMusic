@@ -757,7 +757,6 @@
  "Nic jeszcze nie pobrano. Kliknij ⋯ przy utworze → Pobierz.": "Ще нічого не завантажено. Натисніть ⋯ біля треку → Завантажити.",
  "Usuń plik z dysku": "Видалити файл з диска",
  "Pobrane utwory": "Завантажені треки",
- "Przenieś swoją muzykę z YouTube, YouTube Music, Spotify albo z pliku M3U.": "Перенесіть свою музику з YouTube, YouTube Music, Spotify або з файлу M3U.",
  "Plik M3U": "Файл M3U",
  "Import playlisty z pliku M3U / M3U8": "Імпорт плейлиста з файлу M3U / M3U8",
  "Obsługuje pliki z Winampa, VLC, foobar2000, AIMP i innych. Lokalne pliki trafią do biblioteki, a linki YouTube do playlisty.": "Підтримує файли з Winamp, VLC, foobar2000, AIMP та інших. Локальні файли потраплять до бібліотеки, а посилання YouTube – до плейлиста.",
@@ -1519,5 +1518,15 @@
  "Podsumowanie roku {0} zostanie usunięte. Tego nie da się cofnąć.": "Підсумки {0} буде видалено. Це не можна скасувати.",
  "Twoje podsumowanie {0} jest gotowe": "Ваші підсумки {0} готові",
  "{0} minut muzyki · utwór roku: {1}": "{0} хвилин музики · трек року: {1}",
- "Zapisz podsumowanie roku": "Зберегти підсумки року"
+ "Zapisz podsumowanie roku": "Зберегти підсумки року",
+ "Przenieś swoją muzykę z YouTube, YouTube Music, Spotify albo z pliku M3U lub CSV.": "Перенесіть свою музику з YouTube, YouTube Music, Spotify або з файлу M3U чи CSV.",
+ "Plik CSV / TXT": "Файл CSV / TXT",
+ "Import playlisty z pliku CSV lub TXT": "Імпорт плейлиста з файлу CSV або TXT",
+ "Bez limitu utworów i bez kluczy Spotify. Każdy utwór zostanie dopasowany do nagrania na YouTube, tak jak przy imporcie ze Spotify. Możesz wybrać kilka plików naraz.": "Без обмеження кількості треків і без ключів Spotify. Кожен трек буде зіставлено із записом на YouTube, як під час імпорту зі Spotify. Можна вибрати кілька файлів одразу.",
+ "Wybierz plik CSV / TXT": "Вибрати файл CSV / TXT",
+ "Plik z nagłówkami w pierwszym wierszu, np. z Exportify, TuneMyMusic albo Soundiiz. Potrzebna jest kolumna z tytułem (np. „Track Name”); wykonawca, album i długość są mile widziane. Jeśli plik ma kolumnę „Playlist name”, powstanie kilka playlist.": "Файл із заголовками в першому рядку, напр. з Exportify, TuneMyMusic або Soundiiz. Потрібна колонка з назвою (напр. «Track Name»); виконавець, альбом і тривалість теж допоможуть. Якщо у файлі є колонка «Playlist name», буде створено кілька плейлистів.",
+ "Jeden utwór w linii, w formacie „Wykonawca - Tytuł”. Nazwa pliku będzie nazwą playlisty.": "Один трек у рядку у форматі «Виконавець - Назва». Назва файлу стане назвою плейлиста.",
+ "Zaimportowano {0} playlist ({1} utworów)": "Імпортовано плейлистів: {0} (треків: {1})",
+ "{0}: nie znaleziono kolumny z tytułem utworu. Plik powinien mieć w pierwszym wierszu nagłówki, np. „Track Name” i „Artist Name”.": "{0}: не знайдено колонки з назвою треку. Перший рядок має містити заголовки, напр. «Track Name» і «Artist Name».",
+ "{0}: plik jest za duży (ponad 20 MB)": "{0}: файл завеликий (понад 20 МБ)"
 }
