@@ -1516,5 +1516,14 @@
  "Jeden utwór w linii, w formacie „Wykonawca - Tytuł”. Nazwa pliku będzie nazwą playlisty.": "Ein Titel pro Zeile im Format „Interpret - Titel“. Der Dateiname wird zum Namen der Playlist.",
  "Zaimportowano {0} playlist ({1} utworów)": "{0} Playlists importiert ({1} Titel)",
  "{0}: nie znaleziono kolumny z tytułem utworu. Plik powinien mieć w pierwszym wierszu nagłówki, np. „Track Name” i „Artist Name”.": "{0}: keine Spalte mit dem Titel gefunden. Die erste Zeile sollte Spaltennamen wie „Track Name“ und „Artist Name“ enthalten.",
- "{0}: plik jest za duży (ponad 20 MB)": "{0}: Die Datei ist zu groß (über 20 MB)"
+ "{0}: plik jest za duży (ponad 20 MB)": "{0}: Die Datei ist zu groß (über 20 MB)",
+ "Zmień nagranie": "Aufnahme ändern",
+ "Szukaj na YouTube…": "Auf YouTube suchen…",
+ "obecne": "aktuell",
+ "Obecne nagranie": "Aktuelle Aufnahme",
+ "Szukam…": "Suche…",
+ "Nic nie znaleziono. Zmień wyszukiwane słowa.": "Nichts gefunden. Versuche andere Suchbegriffe.",
+ "Wybierz, które nagranie z YouTube ma grać dla utworu": "Wähle, welche YouTube-Aufnahme gespielt wird für",
+ "Zmieniono nagranie": "Aufnahme geändert",
+ "Zmieniono nagranie – pobieram nową wersję": "Aufnahme geändert – neue Version wird heruntergeladen"
 }

@@ -1516,5 +1516,14 @@
  "Jeden utwór w linii, w formacie „Wykonawca - Tytuł”. Nazwa pliku będzie nazwą playlisty.": "One track per line, as “Artist - Title”. The file name becomes the playlist name.",
  "Zaimportowano {0} playlist ({1} utworów)": "Imported {0} playlists ({1} tracks)",
  "{0}: nie znaleziono kolumny z tytułem utworu. Plik powinien mieć w pierwszym wierszu nagłówki, np. „Track Name” i „Artist Name”.": "{0}: no track title column found. The first row should contain headers such as “Track Name” and “Artist Name”.",
- "{0}: plik jest za duży (ponad 20 MB)": "{0}: the file is too large (over 20 MB)"
+ "{0}: plik jest za duży (ponad 20 MB)": "{0}: the file is too large (over 20 MB)",
+ "Zmień nagranie": "Change recording",
+ "Szukaj na YouTube…": "Search YouTube…",
+ "obecne": "current",
+ "Obecne nagranie": "Current recording",
+ "Szukam…": "Searching…",
+ "Nic nie znaleziono. Zmień wyszukiwane słowa.": "Nothing found. Try different search words.",
+ "Wybierz, które nagranie z YouTube ma grać dla utworu": "Choose which YouTube recording plays for",
+ "Zmieniono nagranie": "Recording changed",
+ "Zmieniono nagranie – pobieram nową wersję": "Recording changed – downloading the new version"
 }

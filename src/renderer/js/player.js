@@ -700,6 +700,13 @@ export function playTracks(tracks, start = 0, context = null) {
   load(getTrack(ids[start]));
 }
 
+/** Utwór dostał inne nagranie z YouTube („Zmień nagranie”) – jeśli właśnie gra, przełącz od razu. */
+export function rematched(track) {
+  if (!P.current || P.current.id !== track.id) return;
+  P.current.thumb = track.thumb;
+  load(P.current, { autoplay: P.playing || P.loading });
+}
+
 export function playTrack(track) { playTracks([track], 0); }
 
 export function playAt(index) {

@@ -1,9 +1,9 @@
 // Wspólne akcje: playlisty, zakładki, menu utworu.
 import { S, emit, saveData, remember, uid, toggleLike, isLiked, getTrack, tracksOf } from './state.js';
-import { toast, promptDialog, confirmDialog, fmtTime } from './ui.js';
+import { toast, promptDialog, confirmDialog, fmtTime, h, btn, iconBtn, modal, cover, spinner } from './ui.js';
 import * as player from './player.js';
 import { navigate } from './router.js';
-import { downloadTracks } from './downloads.js';
+import { downloadTracks, deleteDownload } from './downloads.js';
 
 // ---------------- playlisty ----------------
 const PL_COLORS = ['#7c5cff', '#ff4fd8', '#38bdf8', '#4ade80', '#ff7a45', '#facc15', '#ff3d5e', '#14b8a6'];
@@ -177,6 +177,80 @@ export async function importCSV() {
   }
 }
 
+// ---------------- zmiana nagrania (Spotify / CSV → YouTube) ----------------
+// Utwory ze Spotify i z plików CSV są automatycznie dopasowywane do YouTube. Gdy trafi się
+// wersja live, cover albo zły utwór, można wybrać inne nagranie – wybór jest zapamiętywany.
+export function changeRecording(t) {
+  if (t.source !== 'spotify') return;
+  const current = S.data.spMap[t.spotifyId] || null;
+  const input = h('input.input', { type: 'text', placeholder: 'Szukaj na YouTube…' });
+  input.value = [t.artist, t.title].filter(Boolean).join(' ');
+  const list = h('div.rematch-list');
+  let token = 0;
+
+  const choose = async (r) => {
+    m.close();
+    if (r.ytId === current) return;
+    S.data.spMap[t.spotifyId] = r.ytId;
+    // okładka z YouTube podąża za nagraniem; okładki ze Spotify zostają
+    if (!t.thumb || /i\.ytimg\.com/.test(t.thumb)) {
+      t.thumb = r.thumb;
+      const saved = S.data.tracks[t.id];
+      if (saved) saved.thumb = r.thumb;
+    }
+    saveData();
+    const wasDownloaded = !!S.data.downloads[t.id];
+    if (wasDownloaded) {
+      await deleteDownload(t); // stary plik trafia do kosza
+      downloadTracks([t]);
+    }
+    player.rematched(t);
+    emit('downloaded', t.id);
+    toast(wasDownloaded ? 'Zmieniono nagranie – pobieram nową wersję' : 'Zmieniono nagranie');
+  };
+
+  const row = (r) => {
+    const el = h('div.rematch-row' + (r.ytId === current ? '.on' : ''), { on: { click: () => choose(r) } },
+      cover(r.thumb, 'rematch-cover'),
+      h('div.rematch-meta', null,
+        h('div.rematch-title', { text: r.rawTitle || r.title, 'data-noi18n': '' }),
+        h('div.rematch-sub', null,
+          h('span', { text: r.channel || r.artist || '', 'data-noi18n': '' }),
+          r.ytId === current ? h('span.rematch-badge', { text: 'obecne' }) : null)),
+      h('span.rematch-dur', { text: r.duration ? fmtTime(r.duration) : '' }),
+      iconBtn('external', 'Otwórz w YouTube', (e) => { e.stopPropagation(); window.jm.shell.external(`https://www.youtube.com/watch?v=${r.ytId}`); }, 'sm'));
+    return el;
+  };
+
+  const search = async () => {
+    const q = input.value.trim();
+    if (!q) return;
+    const my = ++token;
+    list.replaceChildren(h('div.spinner-row', null, spinner(), h('span', { text: 'Szukam…' })));
+    try {
+      let res = await window.jm.yt.search(q, 12);
+      if (my !== token) return;
+      // obecne nagranie zawsze na liście, nawet gdy wyszukiwanie go nie zwróci
+      if (current && !res.some((r) => r.ytId === current)) {
+        res = [{ ytId: current, title: 'Obecne nagranie', channel: '', duration: 0, thumb: `https://i.ytimg.com/vi/${current}/mqdefault.jpg` }, ...res];
+      }
+      list.replaceChildren(...(res.length ? res.map(row) : [h('p.muted', { text: 'Nic nie znaleziono. Zmień wyszukiwane słowa.' })]));
+    } catch (e) {
+      if (my === token) list.replaceChildren(h('p.muted', { text: e.message }));
+    }
+  };
+
+  input.addEventListener('keydown', (e) => e.key === 'Enter' && search());
+  const m = modal([
+    h('h3', { text: 'Zmień nagranie' }),
+    h('p', null, 'Wybierz, które nagranie z YouTube ma grać dla utworu ', h('b', { text: [t.artist, t.title].filter(Boolean).join(' – '), 'data-noi18n': '' }), '.'),
+    h('div', { style: { display: 'flex', gap: '8px', marginBottom: '12px' } }, input, btn('Szukaj', { primary: true, icon: 'search', onClick: search })),
+    list,
+    h('div.modal-actions', null, btn('Zamknij', { cls: 'ghost', onClick: () => m.close() })),
+  ], { wide: true });
+  search();
+}
+
 // ---------------- zakładki ----------------
 export function addBookmark(b) {
   S.data.bookmarks.unshift({ id: 'bm_' + uid(), at: Date.now(), ...b });
@@ -273,6 +347,7 @@ export function trackMenu(tracks, { playlistId = null, onRemove = null } = {}) {
     filePath ? { label: 'Pokaż w folderze', icon: 'folder', onClick: () => window.jm.shell.show(filePath) } : null,
     single && t.artist ? { label: `Wykonawca: ${t.artist.split(',')[0]}`, icon: 'user', onClick: () => navigate('artist', { name: t.artist.split(',')[0].trim() }) } : null,
     single && t.album && t.source === 'local' ? { label: 'Przejdź do albumu', icon: 'disc', onClick: () => navigate('collection', { type: 'album', key: t.album }) } : null,
+    single && t.source === 'spotify' ? { label: 'Zmień nagranie', icon: 'refresh', onClick: () => changeRecording(t) } : null,
     single && t.ytId ? { label: 'Otwórz w YouTube', icon: 'external', onClick: () => window.jm.shell.external(`https://www.youtube.com/watch?v=${t.ytId}`) } : null,
     single && (t.ytId || isSpotifyId(t.spotifyId)) ? { label: 'Kopiuj link', icon: 'copy', onClick: () => { navigator.clipboard.writeText(t.ytId ? `https://youtu.be/${t.ytId}` : `https://open.spotify.com/track/${t.spotifyId}`); toast('Skopiowano link'); } } : null,
   ];
