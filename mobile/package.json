@@ -1,6 +1,6 @@
 {
   "name": "justmusic-mobile",
-  "version": "1.10.1",
+  "version": "1.10.2",
   "private": true,
   "description": "JustMusic na Androida (Capacitor) – ten sam interfejs co wersja na komputer",
   "scripts": {
