@@ -1563,5 +1563,16 @@
  "Wklej kod": "Вставити код",
  "Wybierz, co wczytać.": "Виберіть, що завантажити.",
  "Wybierz, co wczytać. ({0})": "Виберіть, що завантажити. ({0})",
- "Zapisz ustawienia i bibliotekę (playlisty, polubione, zakładki) do pliku albo jako kod do wklejenia – np. na telefonie albo nowym komputerze.": "Збережіть налаштування й бібліотеку (плейлисти, вподобане, закладки) у файл або як код для вставлення – напр. на телефоні чи новому комп'ютері."
+ "Zapisz ustawienia i bibliotekę (playlisty, polubione, zakładki) do pliku albo jako kod do wklejenia – np. na telefonie albo nowym komputerze.": "Збережіть налаштування й бібліотеку (плейлисти, вподобане, закладки) у файл або як код для вставлення – напр. на телефоні чи новому комп'ютері.",
+ "Zeskanuj kod QR": "Сканувати QR-код",
+ "Skanowanie kodu QR": "Сканування QR-коду",
+ "Skieruj aparat na kod QR na ekranie komputera…": "Наведіть камеру на QR-код на екрані комп'ютера…",
+ "Zeskanowano {0} z {1} kodów…": "Відскановано {0} з {1} кодів…",
+ "Brak dostępu do aparatu – zezwól na niego w ustawieniach telefonu albo wklej kod ręcznie.": "Немає доступу до камери – дозвольте його в налаштуваннях телефона або вставте код вручну.",
+ "Kod {0} z {1} – zmienia się sam, trzymaj telefon skierowany na ekran": "Код {0} з {1} – змінюється сам, тримайте телефон спрямованим на екран",
+ "Na telefonie: Ustawienia → O aplikacji → Wklej kod → Zeskanuj kod QR i skieruj aparat na ten ekran. Kod jest też w schowku – możesz go wkleić np. na innym komputerze.": "На телефоні: Налаштування → Про програму → Вставити код → Сканувати QR-код і наведіть камеру на цей екран. Код також у буфері обміну – можна вставити його, напр., на іншому комп'ютері.",
+ "Na komputerze: Ustawienia → O aplikacji → Eksportuj → Kopiuj jako kod. Potem zeskanuj pokazany kod QR albo wklej kod tekstowy.": "На комп'ютері: Налаштування → Про програму → Експорт → Копіювати як код. Потім відскануйте показаний QR-код або вставте текстовий код.",
+ "Kod poniżej": "Код нижче",
+ "Skopiowano do schowka": "Скопійовано в буфер обміну",
+ "{0} ({1} znaków). Na drugim urządzeniu: Ustawienia → O aplikacji → Wklej kod.": "{0} ({1} символів). На іншому пристрої: Налаштування → Про програму → Вставити код."
 }

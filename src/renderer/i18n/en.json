@@ -1552,5 +1552,16 @@
  "Wklej kod": "Paste code",
  "Wybierz, co wczytać.": "Choose what to load.",
  "Wybierz, co wczytać. ({0})": "Choose what to load. ({0})",
- "Zapisz ustawienia i bibliotekę (playlisty, polubione, zakładki) do pliku albo jako kod do wklejenia – np. na telefonie albo nowym komputerze.": "Save your settings and library (playlists, likes, bookmarks) to a file or as a code to paste – e.g. on your phone or a new computer."
+ "Zapisz ustawienia i bibliotekę (playlisty, polubione, zakładki) do pliku albo jako kod do wklejenia – np. na telefonie albo nowym komputerze.": "Save your settings and library (playlists, likes, bookmarks) to a file or as a code to paste – e.g. on your phone or a new computer.",
+ "Zeskanuj kod QR": "Scan QR code",
+ "Skanowanie kodu QR": "Scanning QR code",
+ "Skieruj aparat na kod QR na ekranie komputera…": "Point the camera at the QR code on your computer screen…",
+ "Zeskanowano {0} z {1} kodów…": "Scanned {0} of {1} codes…",
+ "Brak dostępu do aparatu – zezwól na niego w ustawieniach telefonu albo wklej kod ręcznie.": "No camera access – allow it in your phone settings or paste the code manually.",
+ "Kod {0} z {1} – zmienia się sam, trzymaj telefon skierowany na ekran": "Code {0} of {1} – it changes by itself, keep the phone pointed at the screen",
+ "Na telefonie: Ustawienia → O aplikacji → Wklej kod → Zeskanuj kod QR i skieruj aparat na ten ekran. Kod jest też w schowku – możesz go wkleić np. na innym komputerze.": "On your phone: Settings → About → Paste code → Scan QR code and point the camera at this screen. The code is also on the clipboard – you can paste it e.g. on another computer.",
+ "Na komputerze: Ustawienia → O aplikacji → Eksportuj → Kopiuj jako kod. Potem zeskanuj pokazany kod QR albo wklej kod tekstowy.": "On your computer: Settings → About → Export → Copy as code. Then scan the QR code shown or paste the text code.",
+ "Kod poniżej": "Code below",
+ "Skopiowano do schowka": "Copied to clipboard",
+ "{0} ({1} znaków). Na drugim urządzeniu: Ustawienia → O aplikacji → Wklej kod.": "{0} ({1} characters). On the other device: Settings → About → Paste code."
 }

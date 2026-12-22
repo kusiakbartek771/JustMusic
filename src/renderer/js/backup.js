@@ -4,6 +4,7 @@ import { S, DEFAULT_SETTINGS, saveData, flush } from './state.js';
 import { h, btn, modal, toast } from './ui.js';
 import { icon } from './icons.js';
 import * as player from './player.js';
+import qrcode from './vendor/qrcode.mjs';
 
 const FORMAT = 2;
 // dane, które nie mają sensu na innym komputerze albo odtworzą się same
@@ -39,9 +40,9 @@ export function exportBackup() {
         flush();
         try {
           const code = await makeCode(state);
-          await navigator.clipboard.writeText(code);
+          const copied = await navigator.clipboard.writeText(code).then(() => true, () => false);
           m.close();
-          showCode(code);
+          showCode(code, copied);
         } catch (e) { toast('Nie udało się utworzyć kodu: ' + e.message, { error: true }); }
       } }),
       btn('Zapisz plik', { primary: true, icon: 'download', onClick: async () => {
@@ -72,11 +73,47 @@ async function pack(text, compress) {
 const toB64 = (bytes) => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const fromB64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
+// Kod ma być krótki: tylko ustawienia różne od domyślnych i sama biblioteka (playlisty, polubione,
+// zakładki + potrzebne utwory) – bez historii, statystyk i zapamiętanych pomiarów (te są w pliku).
+function diff(v, def) {
+  if (def === undefined || v === null || typeof v !== 'object' || Array.isArray(v) || typeof def !== 'object' || def === null || Array.isArray(def)) {
+    return JSON.stringify(v) === JSON.stringify(def) ? undefined : v;
+  }
+  const out = {};
+  for (const k of Object.keys(v)) { const d = diff(v[k], def[k]); if (d !== undefined) out[k] = d; }
+  return Object.keys(out).length ? out : undefined;
+}
+function fill(v, def) {
+  if (v === undefined) return structuredClone(def);
+  if (typeof def !== 'object' || def === null || Array.isArray(def) || typeof v !== 'object' || v === null || Array.isArray(v)) return v;
+  const out = structuredClone(def);
+  for (const k of Object.keys(v)) out[k] = fill(v[k], def[k]);
+  return out;
+}
+const ytThumb = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+
 export async function makeCode(parts) {
-  const b = makeBackup(parts);
-  if (b.settings) {
-    if (b.settings.spotify) b.settings.spotify = { ...b.settings.spotify, clientId: '', clientSecret: '' };
-    if (b.settings.plugins) b.settings.plugins = { ...b.settings.plugins, data: {} };
+  const b = { justmusic: 'backup', format: FORMAT, code: 1, version: S.version, exportedAt: new Date().toISOString() };
+  if (parts.settings) {
+    const s = structuredClone(S.settings);
+    if (s.spotify) s.spotify = { ...s.spotify, clientId: '', clientSecret: '' };
+    if (s.plugins) s.plugins = { ...s.plugins, data: {} };
+    if (s.downloads) delete s.downloads.dir;
+    b.settings = diff(s, DEFAULT_SETTINGS) || {};
+  }
+  if (parts.library) {
+    const d = S.data;
+    const ids = new Set([...d.liked, ...d.playlists.flatMap((p) => p.trackIds || []), ...d.bookmarks.filter((x) => x.type === 'track').map((x) => x.ref)]);
+    const tracks = {};
+    for (const id of ids) {
+      const t = d.tracks[id];
+      if (!t || t.source === 'local') continue; // pliki z dysku nie istnieją na innym urządzeniu
+      const o = { ...t };
+      delete o.id;
+      if (o.ytId && o.thumb === ytThumb(o.ytId)) delete o.thumb;
+      tracks[id] = o;
+    }
+    b.data = { playlists: d.playlists, liked: d.liked, bookmarks: d.bookmarks, tracks };
   }
   return CODE_PREFIX + toB64(await pack(JSON.stringify(b), true));
 }
@@ -86,23 +123,119 @@ async function parseCode(code) {
   if (!raw.startsWith(CODE_PREFIX)) throw new Error('To nie jest kod ustawień JustMusic (powinien zaczynać się od „JM1.”)');
   let text;
   try { text = new TextDecoder().decode(await pack(fromB64(raw.slice(CODE_PREFIX.length)), false)); } catch { throw new Error('Kod jest niepełny albo uszkodzony – skopiuj go jeszcze raz w całości'); }
-  return parse(text);
+  const b = parse(text);
+  const j = JSON.parse(text);
+  if (j.code && b.settings) b.settings = fill(b.settings, DEFAULT_SETTINGS);
+  if (j.code && b.data?.tracks) {
+    for (const [id, t] of Object.entries(b.data.tracks)) {
+      t.id = id;
+      if (t.ytId && !t.thumb) t.thumb = ytThumb(t.ytId);
+    }
+  }
+  return b;
 }
 
-function showCode(code) {
-  const ta = h('textarea.input', { rows: 5, readonly: true, style: { fontFamily: 'monospace', fontSize: '12px', wordBreak: 'break-all' } });
+// ---------- kod QR (komputer → telefon) ----------
+// Krótki kod = jeden kod QR. Dłuższy = kilka kodów „JMQ/<nr>/<ile>/<kawałek>” wyświetlanych po kolei;
+// skaner w aplikacji zbiera wszystkie części.
+const QR_CHUNK = 500;
+export function qrSvg(text) {
+  const q = qrcode(0, 'L');
+  q.addData(text, 'Byte');
+  q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 3, scalable: true });
+}
+export function qrParts(code) {
+  if (code.length <= QR_CHUNK) return [code];
+  const n = Math.ceil(code.length / QR_CHUNK);
+  return Array.from({ length: n }, (_, i) => `JMQ/${i + 1}/${n}/${code.slice(i * QR_CHUNK, (i + 1) * QR_CHUNK)}`);
+}
+function qrBox(code) {
+  const parts = qrParts(code);
+  const svgs = parts.map(qrSvg);
+  const pic = h('div.qr-pic', { html: svgs[0] });
+  const label = h('div.muted', { style: { fontSize: '12px', textAlign: 'center' } });
+  let i = 0;
+  const show = () => { pic.innerHTML = svgs[i]; label.textContent = parts.length > 1 ? `Kod ${i + 1} z ${parts.length} – zmienia się sam, trzymaj telefon skierowany na ekran` : ''; };
+  show();
+  const timer = parts.length > 1 ? setInterval(() => { i = (i + 1) % parts.length; show(); }, 1100) : null;
+  return { el: h('div.qr-box', null, pic, label), stop: () => clearInterval(timer) };
+}
+
+function showCode(code, copied = true) {
+  const ta = h('textarea.input', { rows: 3, readonly: true, style: { fontFamily: 'monospace', fontSize: '12px', wordBreak: 'break-all' } });
   ta.value = code;
+  const qr = S.mobile ? null : qrBox(code);
   const m = modal([
     h('h3', { html: `${icon('copy')} Kod ustawień` }),
-    h('p', { text: `Skopiowano do schowka (${code.length} znaków). Na drugim urządzeniu: Ustawienia → O aplikacji → Wklej kod.` }),
+    h('p', { text: S.mobile
+      ? `${copied ? 'Skopiowano do schowka' : 'Kod poniżej'} (${code.length} znaków). Na drugim urządzeniu: Ustawienia → O aplikacji → Wklej kod.`
+      : 'Na telefonie: Ustawienia → O aplikacji → Wklej kod → Zeskanuj kod QR i skieruj aparat na ten ekran. Kod jest też w schowku – możesz go wkleić np. na innym komputerze.' }),
+    qr?.el,
     ta,
     h('p.muted', { style: { fontSize: '12px' }, text: 'Kod nie zawiera kluczy Spotify ani danych pluginów.' }),
     h('div.modal-actions', null,
       window.jm.share ? btn('Udostępnij', { icon: 'external', onClick: () => window.jm.share(code) }) : null,
       btn('Kopiuj ponownie', { icon: 'copy', onClick: () => navigator.clipboard.writeText(code).then(() => toast('Skopiowano')) }),
       btn('Gotowe', { primary: true, onClick: () => m.close() })),
-  ], { wide: true });
-  setTimeout(() => ta.select(), 50);
+  ], { wide: true, onClose: () => qr?.stop() });
+}
+
+// ---------- skaner QR (telefon) ----------
+// skaner tylko na telefonie (na komputerze kod się wkleja); dekoder jsQR działa bez Usług Google
+const canScan = () => !!S.mobile && !!navigator.mediaDevices?.getUserMedia;
+
+function scanQr(onCode) {
+  const video = h('video', { playsInline: true, muted: true, autoplay: true });
+  const status = h('div.qr-status', { text: 'Skieruj aparat na kod QR na ekranie komputera…' });
+  let stream = null;
+  let stopped = false;
+  const parts = new Map();
+  const stop = () => { stopped = true; stream?.getTracks().forEach((t) => t.stop()); };
+  const close = () => { stop(); m.close(); };
+  const m = modal([
+    h('h3', { html: `${icon('search')} Skanowanie kodu QR` }),
+    h('div.qr-video', null, video),
+    status,
+    h('div.modal-actions', null, btn('Anuluj', { cls: 'ghost', onClick: close })),
+  ], { onClose: stop });
+  const found = (v) => {
+    if (v.startsWith(CODE_PREFIX)) { close(); onCode(v); return true; }
+    const mm = v.match(/^JMQ\/(\d+)\/(\d+)\/(.*)$/s);
+    if (!mm) return false;
+    const total = Number(mm[2]);
+    if (!parts.has(mm[1])) { parts.set(mm[1], mm[3]); navigator.vibrate?.(30); }
+    status.textContent = `Zeskanowano ${parts.size} z ${total} kodów…`;
+    if (parts.size < total) return false;
+    close();
+    onCode(Array.from({ length: total }, (_, i) => parts.get(String(i + 1))).join(''));
+    return true;
+  };
+  (async () => {
+    let jsQR;
+    try {
+      [stream, jsQR] = await Promise.all([
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false }),
+        import('./vendor/jsqr.mjs').then((x) => x.default),
+      ]);
+    } catch { status.textContent = 'Brak dostępu do aparatu – zezwól na niego w ustawieniach telefonu albo wklej kod ręcznie.'; return; }
+    if (stopped) { stop(); return; }
+    video.srcObject = stream;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    while (!stopped) {
+      if (video.readyState >= 2 && video.videoWidth) {
+        const scale = Math.min(1, 900 / Math.max(video.videoWidth, video.videoHeight));
+        canvas.width = Math.round(video.videoWidth * scale);
+        canvas.height = Math.round(video.videoHeight * scale);
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const r = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+        if (r?.data && found(r.data)) return;
+      }
+      await new Promise((res) => setTimeout(res, 120));
+    }
+  })();
 }
 
 /** Import z kodu: okienko do wklejenia, potem ten sam wybór co przy pliku */
@@ -117,7 +250,10 @@ export function importCode() {
   };
   const m = modal([
     h('h3', { html: `${icon('upload')} Wklej kod ustawień` }),
-    h('p', { text: 'Wklej kod skopiowany w JustMusic na innym urządzeniu (Eksportuj → Kopiuj jako kod).' }),
+    h('p', { text: canScan()
+      ? 'Na komputerze: Ustawienia → O aplikacji → Eksportuj → Kopiuj jako kod. Potem zeskanuj pokazany kod QR albo wklej kod tekstowy.'
+      : 'Wklej kod skopiowany w JustMusic na innym urządzeniu (Eksportuj → Kopiuj jako kod).' }),
+    canScan() ? btn('Zeskanuj kod QR', { primary: true, icon: 'search', onClick: () => scanQr((code) => { ta.value = code; go(); }) }) : null,
     ta,
     h('div.modal-actions', null,
       btn('Wklej ze schowka', { icon: 'copy', onClick: async () => { try { ta.value = await navigator.clipboard.readText(); } catch { toast('Wklej kod ręcznie (przytrzymaj pole → Wklej)'); } } }),
