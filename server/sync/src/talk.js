@@ -220,6 +220,28 @@ export async function talk(req, env, me, url, { json, fail, body, limited }) {
     return json({ ok: true, presence: nowP });
   }
 
+  // ---------- grupy ----------
+  if ((p === '/v1/groups' || p.startsWith('/v1/groups/')) ) {
+    const r = await groupsApi(req, env, me, url, { json, fail, body, limited });
+    if (r) return r;
+  }
+
+  // ---------- połączenia głosowe (sygnalizacja WebRTC) ----------
+  // { to, callId, kind: ring | accept | decline | hangup | busy | offer | answer | ice, data }
+  if (p === '/v1/call' && m === 'POST') {
+    const b = await body(req, 20_000);
+    const other = String(b.to || '').trim().toLowerCase();
+    const kind = String(b.kind || '');
+    if (!['ring', 'accept', 'decline', 'hangup', 'busy', 'offer', 'answer', 'ice'].includes(kind)) return fail(400, 'Zły rodzaj zdarzenia');
+    if (!(await areFriends(db, me, other))) return fail(403, 'Możesz dzwonić tylko do znajomych');
+    if (kind === 'ring' && await limited(db, `call:${me}`, 20, 3600e3)) return fail(429, 'Za dużo połączeń – spróbuj później');
+    const callId = String(b.callId || '').slice(0, 40);
+    await push(env, other, { type: 'call', from: await displayName(db, me), callId, kind, data: b.data ?? null });
+    // inne urządzenia dzwoniącego/odbierającego: „odebrano gdzie indziej” – przestają dzwonić
+    if (kind === 'accept' || kind === 'decline') await push(env, me, { type: 'call', from: await displayName(db, other), callId, kind: 'handled', data: null });
+    return json({ ok: true });
+  }
+
   return null;
 }
 
@@ -256,4 +278,135 @@ export class Hub {
   }
 
   webSocketClose(ws, code) { try { ws.close(code, 'bye'); } catch {} }
+}
+
+// ---------- grupy ----------
+const MAX_MEMBERS = 12;
+const gconv = (gid) => 'g:' + gid;
+
+async function membersOf(db, gid) {
+  const { results } = await db.prepare('SELECT m.user AS id, u.name FROM group_members m JOIN users u ON u.id = m.user WHERE m.gid = ? ORDER BY m.joined').bind(gid).all();
+  return results;
+}
+async function isMember(db, gid, user) {
+  return !!(await db.prepare('SELECT 1 FROM group_members WHERE gid = ? AND user = ?').bind(gid, user).first());
+}
+async function groupOut(db, g, me) {
+  const members = await membersOf(db, g.id);
+  const last = await db.prepare('SELECT * FROM messages WHERE conv = ? ORDER BY id DESC LIMIT 1').bind(gconv(g.id)).first();
+  const read = await db.prepare('SELECT last FROM reads WHERE user = ? AND peer = ?').bind(me, gconv(g.id)).first();
+  const un = await db.prepare('SELECT COUNT(*) AS n FROM messages WHERE conv = ? AND sender != ? AND deleted = 0 AND id > ?').bind(gconv(g.id), me, read?.last || 0).first();
+  return { id: g.id, name: g.name, owner: g.owner, created: g.created, members, last: last ? await messageOut(db, last) : null, unread: un.n };
+}
+async function pushGroup(env, db, gid, event, except = null) {
+  for (const m of await membersOf(db, gid)) if (m.id !== except) await push(env, m.id, event);
+}
+
+async function groupsApi(req, env, me, url, { json, fail, body, limited }) {
+  const db = env.DB;
+  const p = url.pathname;
+  const m = req.method;
+  let mt;
+
+  if (p === '/v1/groups' && m === 'GET') {
+    const { results } = await db.prepare('SELECT g.* FROM groups g JOIN group_members m ON m.gid = g.id WHERE m.user = ?').bind(me).all();
+    return json({ groups: await Promise.all(results.map((g) => groupOut(db, g, me))) });
+  }
+
+  if (p === '/v1/groups' && m === 'POST') {
+    const b = await body(req);
+    const name = String(b.name || '').trim().slice(0, 40);
+    if (!name) return fail(400, 'Podaj nazwę grupy');
+    if (await limited(db, `group:${me}`, 10, 3600e3)) return fail(429, 'Za dużo nowych grup – spróbuj za godzinę');
+    const want = [...new Set((b.members || []).map((x) => String(x).trim().toLowerCase()).filter((x) => x && x !== me))].slice(0, MAX_MEMBERS - 1);
+    const ok = [];
+    for (const u of want) if (await areFriends(db, me, u)) ok.push(u);
+    const id = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+    const now = Date.now();
+    await db.batch([
+      db.prepare('INSERT INTO groups (id, name, owner, created) VALUES (?, ?, ?, ?)').bind(id, name, me, now),
+      ...[me, ...ok].map((u, i) => db.prepare('INSERT INTO group_members (gid, user, joined) VALUES (?, ?, ?)').bind(id, u, now + i)),
+    ]);
+    const g = await db.prepare('SELECT * FROM groups WHERE id = ?').bind(id).first();
+    for (const u of ok) await push(env, u, { type: 'group', action: 'added', group: await groupOut(db, g, u) });
+    return json({ group: await groupOut(db, g, me) });
+  }
+
+  if (!(mt = p.match(/^\/v1\/groups\/([a-z0-9]{16})(\/.*)?$/))) return null;
+  const gid = mt[1];
+  const rest = mt[2] || '';
+  const g = await db.prepare('SELECT * FROM groups WHERE id = ?').bind(gid).first();
+  if (!g || !(await isMember(db, gid, me))) return fail(404, 'Nie ma takiej grupy');
+
+  if (rest === '' && m === 'PATCH') {
+    const b = await body(req);
+    const name = String(b.name || '').trim().slice(0, 40);
+    if (!name) return fail(400, 'Podaj nazwę grupy');
+    await db.prepare('UPDATE groups SET name = ? WHERE id = ?').bind(name, gid).run();
+    await pushGroup(env, db, gid, { type: 'group', action: 'renamed', id: gid, name });
+    return json({ ok: true });
+  }
+
+  if (rest === '/messages' && m === 'GET') {
+    const before = Number(url.searchParams.get('before')) || Number.MAX_SAFE_INTEGER;
+    const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 50));
+    const { results } = await db.prepare('SELECT * FROM messages WHERE conv = ? AND id < ? ORDER BY id DESC LIMIT ?').bind(gconv(gid), before, limit).all();
+    return json({ messages: (await Promise.all(results.map((r) => messageOut(db, r)))).reverse() });
+  }
+
+  if (rest === '/messages' && m === 'POST') {
+    const b = await body(req, 12_000);
+    const text = String(b.text || '').replace(/\s+$/, '');
+    if (!text.trim()) return fail(400, 'Pusta wiadomość');
+    if (text.length > MAX_TEXT) return fail(413, `Wiadomość może mieć najwyżej ${MAX_TEXT} znaków`);
+    if (await limited(db, `msg:${me}`, 20, 10_000)) return fail(429, 'Za szybko – zwolnij trochę');
+    const r = await db.prepare('INSERT INTO messages (conv, sender, text, at) VALUES (?, ?, ?, ?) RETURNING *').bind(gconv(gid), me, text, Date.now()).first();
+    const msg = await messageOut(db, r);
+    await pushGroup(env, db, gid, { type: 'group_message', group: gid, message: msg });
+    return json({ message: msg });
+  }
+
+  if ((mt = rest.match(/^\/messages\/(\d+)$/)) && m === 'DELETE') {
+    const id = Number(mt[1]);
+    const res = await db.prepare('UPDATE messages SET deleted = 1, text = \'\' WHERE id = ? AND conv = ? AND sender = ?').bind(id, gconv(gid), me).run();
+    if (!res.meta.changes) return fail(404, 'Nie ma takiej wiadomości');
+    await pushGroup(env, db, gid, { type: 'group_deleted', group: gid, id });
+    return json({ ok: true });
+  }
+
+  if (rest === '/read' && m === 'POST') {
+    const b = await body(req);
+    await db.prepare('INSERT INTO reads (user, peer, last) VALUES (?, ?, ?) ON CONFLICT(user, peer) DO UPDATE SET last = MAX(last, excluded.last)').bind(me, gconv(gid), Number(b.id) || 0).run();
+    return json({ ok: true });
+  }
+
+  if (rest === '/members' && m === 'POST') {
+    const b = await body(req);
+    const u = String(b.name || '').trim().toLowerCase();
+    if (!(await areFriends(db, me, u))) return fail(403, 'Do grupy możesz dodać tylko swoich znajomych');
+    if (await isMember(db, gid, u)) return fail(409, 'Ta osoba już jest w grupie');
+    if ((await membersOf(db, gid)).length >= MAX_MEMBERS) return fail(409, `Grupa może mieć najwyżej ${MAX_MEMBERS} osób`);
+    await db.prepare('INSERT INTO group_members (gid, user, joined) VALUES (?, ?, ?)').bind(gid, u, Date.now()).run();
+    const fresh = await db.prepare('SELECT * FROM groups WHERE id = ?').bind(gid).first();
+    await push(env, u, { type: 'group', action: 'added', group: await groupOut(db, fresh, u) });
+    await pushGroup(env, db, gid, { type: 'group', action: 'members', id: gid, members: await membersOf(db, gid) }, u);
+    return json({ members: await membersOf(db, gid) });
+  }
+
+  if ((mt = rest.match(/^\/members\/([^/]+)$/)) && m === 'DELETE') {
+    const u = decodeURIComponent(mt[1]).toLowerCase();
+    if (u !== me && g.owner !== me) return fail(403, 'Tylko twórca grupy może usuwać innych');
+    await db.prepare('DELETE FROM group_members WHERE gid = ? AND user = ?').bind(gid, u).run();
+    await push(env, u, { type: 'group', action: 'removed', id: gid });
+    const left = await membersOf(db, gid);
+    if (!left.length) {
+      await db.batch([db.prepare('DELETE FROM groups WHERE id = ?').bind(gid), db.prepare('DELETE FROM messages WHERE conv = ?').bind(gconv(gid))]);
+    } else {
+      if (g.owner === u) await db.prepare('UPDATE groups SET owner = ? WHERE id = ?').bind(left[0].id, gid).run();
+      await pushGroup(env, db, gid, { type: 'group', action: 'members', id: gid, members: left, owner: g.owner === u ? left[0].id : g.owner });
+    }
+    return json({ ok: true });
+  }
+
+  return fail(404, 'Nie ma takiego adresu');
 }

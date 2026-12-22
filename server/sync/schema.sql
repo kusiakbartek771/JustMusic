@@ -59,3 +59,18 @@ CREATE TABLE IF NOT EXISTS presence (
   activity TEXT,                -- JSON: { app, type, title, artist, game, version, at }
   seen INTEGER NOT NULL
 );
+
+-- ---------- JustTalk: grupy ----------
+CREATE TABLE IF NOT EXISTS groups (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  owner TEXT NOT NULL,
+  created INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS group_members (
+  gid TEXT NOT NULL,
+  user TEXT NOT NULL,
+  joined INTEGER NOT NULL,
+  PRIMARY KEY (gid, user)
+);
+CREATE INDEX IF NOT EXISTS group_members_user ON group_members(user);

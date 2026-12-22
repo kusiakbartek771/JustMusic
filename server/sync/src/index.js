@@ -181,6 +181,7 @@ async function handle(req, env) {
       db.prepare('DELETE FROM friends WHERE a = ?1 OR b = ?1').bind(me.user),
       db.prepare('DELETE FROM presence WHERE user = ?').bind(me.user),
       db.prepare('DELETE FROM reads WHERE user = ?1 OR peer = ?1').bind(me.user),
+      db.prepare('DELETE FROM group_members WHERE user = ?').bind(me.user),
     ]);
     return json({ ok: true });
   }

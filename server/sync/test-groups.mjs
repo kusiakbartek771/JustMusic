@@ -1,0 +1,61 @@
+// Test grup i połączeń JustTalk: node test-groups.mjs [adres]
+const B = process.argv[2] || 'http://127.0.0.1:8799';
+const key = (s) => [...new Uint8Array(32)].map((_, i) => ((s.charCodeAt(i % s.length) * 17 + i) % 256).toString(16).padStart(2, '0')).join('');
+const call = async (method, path, body, token) => {
+  const r = await fetch(B + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const t = await r.text();
+  return [r.status, t ? JSON.parse(t) : null];
+};
+const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) process.exitCode = 1; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const id = Date.now().toString(36);
+const reg = async (n) => (await call('POST', '/v1/register', { name: n, key: key(n), device: 'test' }))[1].token;
+const [A, Bn, C] = ['grp_a_' + id, 'grp_b_' + id, 'grp_c_' + id];
+const ta = await reg(A), tb = await reg(Bn), tc = await reg(C);
+const friends = async (x, tx, y, ty) => { await call('POST', '/v1/friends', { name: y }, tx); await call('POST', '/v1/friends/accept', { name: x }, ty); };
+await friends(A, ta, Bn, tb); await friends(A, ta, C, tc);
+const evB = [], evC = [];
+const ws = (t, arr) => new Promise((res) => { const w = new WebSocket(B.replace(/^http/, 'ws') + '/v1/ws?token=' + t); w.onmessage = (e) => arr.push(JSON.parse(e.data)); w.onopen = () => res(w); });
+const wb = await ws(tb, evB), wc = await ws(tc, evC);
+
+let [s, r] = await call('POST', '/v1/groups', { name: 'Ekipa', members: [Bn, 'ktos_obcy'] }, ta);
+ok(s === 200 && r.group.members.length === 2, `grupa z 2 osobami (obcy pominięty): ${r.group?.members.map((m) => m.name).join(', ')}`);
+const gid = r.group.id;
+await sleep(400);
+ok(evB.some((e) => e.type === 'group' && e.action === 'added' && e.group.id === gid), 'B dostał grupę na żywo');
+[s, r] = await call('POST', `/v1/groups/${gid}/messages`, { text: 'Siema ekipa!' }, ta);
+ok(s === 200, 'A napisał do grupy');
+await sleep(400);
+ok(evB.some((e) => e.type === 'group_message' && e.message.text === 'Siema ekipa!'), 'B dostał wiadomość grupową');
+[s, r] = await call('GET', `/v1/groups/${gid}/messages`, null, tc);
+ok(s === 404, 'C (spoza grupy) nie widzi wiadomości');
+[s, r] = await call('POST', `/v1/groups/${gid}/members`, { name: C }, tb);
+ok(s === 403, 'B nie może dodać C, bo nie są znajomymi');
+[s, r] = await call('POST', `/v1/groups/${gid}/members`, { name: C }, ta);
+ok(s === 200 && r.members.length === 3, 'A dodał C');
+await sleep(400);
+ok(evC.some((e) => e.type === 'group' && e.action === 'added'), 'C dostał grupę na żywo');
+[s, r] = await call('GET', '/v1/groups', null, tc);
+ok(r.groups[0]?.unread === 1 && r.groups[0].last.text === 'Siema ekipa!', `C widzi historię, nieprzeczytane ${r.groups[0]?.unread}`);
+[s] = await call('PATCH', `/v1/groups/${gid}`, { name: 'Ekipa 🎮' }, tc);
+await sleep(300);
+ok(evB.some((e) => e.type === 'group' && e.action === 'renamed' && e.name === 'Ekipa 🎮'), 'zmiana nazwy dochodzi do wszystkich');
+[s] = await call('DELETE', `/v1/groups/${gid}/members/${A}`, null, tb);
+ok(s === 403, 'B nie może wyrzucić A');
+[s] = await call('DELETE', `/v1/groups/${gid}/members/${A}`, null, ta);
+[s, r] = await call('GET', '/v1/groups', null, tb);
+ok(s === 200 && r.groups[0].owner !== A.toLowerCase() && r.groups[0].members.length === 2, 'A wyszedł, właściciel przeszedł dalej');
+
+// połączenia
+[s] = await call('POST', '/v1/call', { to: Bn, callId: 'x1', kind: 'ring' }, ta);
+await sleep(300);
+ok(s === 200 && evB.some((e) => e.type === 'call' && e.kind === 'ring' && e.from === A), 'B słyszy dzwonek od A');
+[s] = await call('POST', '/v1/call', { to: A, callId: 'x1', kind: 'answer', data: { sdp: 'v=0' } }, tb);
+ok(s === 200, 'odpowiedź SDP przekazana');
+[s] = await call('POST', '/v1/call', { to: Bn, callId: 'x1', kind: 'hack' }, ta);
+ok(s === 400, 'zły rodzaj zdarzenia → 400');
+[s] = await call('POST', '/v1/call', { to: C, callId: 'x2', kind: 'ring' }, tb);
+ok(s === 403, 'nie można dzwonić do nieznajomych');
+wb.close(); wc.close();
+for (const t of [ta, tb, tc]) await call('DELETE', '/v1/account', null, t);
+process.exit();
