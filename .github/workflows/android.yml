@@ -55,7 +55,7 @@ jobs:
           curl -sSL -o "$RUNNER_TEMP/clt.zip" https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
           unzip -q "$RUNNER_TEMP/clt.zip" -d "$RUNNER_TEMP/clt"
           yes | "$RUNNER_TEMP/clt/cmdline-tools/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
-          "$RUNNER_TEMP/clt/cmdline-tools/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platforms;android-37" "build-tools;37.0.0" >/dev/null
+          "$RUNNER_TEMP/clt/cmdline-tools/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platforms;android-37.0" "build-tools;36.0.0" >/dev/null
 
       - name: Konfiguracja opinii
         if: steps.key.outputs.ok == 'true'
