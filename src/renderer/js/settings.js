@@ -560,9 +560,10 @@ const SECTIONS = {
     ));
     body.append(group('Twoje dane',
       S.mobile ? null : row('Folder danych aplikacji', `<span class="code">${esc(S.paths.userData)}</span>`, btn('Otwórz', { cls: 'sm', onClick: () => window.jm.shell.open(S.paths.userData) })),
-      row('Eksport i import ustawień', 'Zapisz ustawienia i bibliotekę (playlisty, polubione, zakładki) do pliku albo wczytaj je z pliku – np. na nowym komputerze.',
+      row('Eksport i import ustawień', 'Zapisz ustawienia i bibliotekę (playlisty, polubione, zakładki) do pliku albo jako kod do wklejenia – np. na telefonie albo nowym komputerze.',
         btn('Eksportuj', { cls: 'sm', icon: 'download', onClick: () => import('./backup.js').then((m) => m.exportBackup()) }),
-        btn('Importuj', { cls: 'sm ghost', icon: 'upload', onClick: () => import('./backup.js').then((m) => m.importBackup()) })),
+        btn('Importuj', { cls: 'sm ghost', icon: 'upload', onClick: () => import('./backup.js').then((m) => m.importBackup()) }),
+        btn('Wklej kod', { cls: 'sm ghost', icon: 'copy', onClick: () => import('./backup.js').then((m) => m.importCode()) })),
       row('Zgłoś problem', 'Wyślij raport z dziennikiem ostatnich błędów aplikacji.', btn('Zgłoś', { cls: 'sm', icon: 'bug', onClick: () => import('./crash.js').then((m) => m.reportProblem('')) })),
       row('Resetuj wygląd', 'Przywraca domyślny motyw, styl i układ.', btn('Resetuj', { cls: 'sm danger', onClick: async () => {
         if (!(await confirmDialog({ title: 'Zresetować wygląd?', ok: 'Resetuj', danger: true }))) return;
