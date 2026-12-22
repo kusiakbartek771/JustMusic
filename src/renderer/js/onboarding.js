@@ -78,6 +78,11 @@ export function openOnboarding() {
         ['palette', 'Dopasuj', 'Motywy, układ paneli i pluginy'],
       ].map(([ic, t, d]) => h('div.ob-feat', { html: `${icon(ic)}<b>${esc(t)}</b><small>${esc(d)}</small>` }))),
       h('div.ob-lang', null, langPicker()),
+      // profil: na nowym urządzeniu wystarczy się zalogować – ustawienia i biblioteka przyjdą same
+      S.config?.syncUrl && !localStorage.getItem('jm:sync') ? h('p.ob-login', null,
+        'Masz już profil JustMusic? ',
+        h('button.link', { text: 'Zaloguj się', on: { click: () => import('./settings.js').then((m) => m.authDialog('login', () => finish(true))) } }),
+        ' – ustawienia i biblioteka przyjdą same.') : null,
     );
   }
 

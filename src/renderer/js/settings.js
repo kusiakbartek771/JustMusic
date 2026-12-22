@@ -111,7 +111,7 @@ registerView('settings', (root, tab) => {
 });
 
 // ---------- profil (synchronizacja) ----------
-function authDialog(mode) {
+export function authDialog(mode, onDone) {
   const name = h('input.input', { type: 'text', placeholder: 'Nazwa profilu', autocomplete: 'username', maxLength: 24 });
   const pass = h('input.input', { type: 'password', placeholder: 'Hasło (min. 8 znaków)', autocomplete: mode === 'register' ? 'new-password' : 'current-password' });
   const pass2 = mode === 'register' ? h('input.input', { type: 'password', placeholder: 'Powtórz hasło', autocomplete: 'new-password' }) : null;
@@ -138,7 +138,7 @@ function authDialog(mode) {
       } else if (remote) how = 'remote';
       await sync.firstSync(remote, how);
       toast(mode === 'register' ? 'Profil założony – synchronizacja włączona' : 'Zalogowano – synchronizacja włączona');
-      refresh();
+      if (onDone) onDone(); else refresh();
     } catch (e) {
       err.textContent = e.message;
       okBtn.disabled = false;

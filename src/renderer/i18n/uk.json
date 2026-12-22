@@ -1626,5 +1626,7 @@
  "Brak połączenia z serwerem profili": "Немає з'єднання з сервером профілів",
  "Sesja wygasła – zaloguj się ponownie": "Сесія завершилася – увійдіть знову",
  "Za dużo prób logowania – spróbuj za kwadrans": "Забагато спроб входу – спробуйте через 15 хвилин",
- "Nazwa: 3–24 znaki – litery, cyfry, _ . -": "Ім'я: 3–24 символи – літери, цифри, _ . -"
+ "Nazwa: 3–24 znaki – litery, cyfry, _ . -": "Ім'я: 3–24 символи – літери, цифри, _ . -",
+ "Masz już profil JustMusic? ": "Вже маєте профіль JustMusic? ",
+ " – ustawienia i biblioteka przyjdą same.": " – налаштування й бібліотека з'являться самі."
 }

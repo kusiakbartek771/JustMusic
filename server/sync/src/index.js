@@ -3,7 +3,7 @@
 //   POST   /v1/login     { name, key, device }  → { token, name }
 //   POST   /v1/logout                            (Authorization: Bearer <token>)
 //   GET    /v1/me                                → { name, created, devices, rev, at }
-//   GET    /v1/sync?rev=N                        → 304 gdy bez zmian, inaczej { rev, at, device, body }
+//   GET    /v1/sync?rev=N                        → { rev, unchanged: true } gdy bez zmian, inaczej { rev, at, device, body }
 //   PUT    /v1/sync      { base, body, device }  → { rev, at } albo 409 { rev } (ktoś zapisał wcześniej)
 //   DELETE /v1/account                           usuwa profil i wszystkie dane
 // `key` to PBKDF2(hasło) policzone w aplikacji – serwer nigdy nie widzi hasła.
@@ -135,7 +135,8 @@ async function handle(req, env) {
     const since = Number(url.searchParams.get('rev') || -1);
     const d = await db.prepare('SELECT rev, at, device, body FROM data WHERE user = ?').bind(me.user).first();
     if (!d) return json({ rev: 0, at: 0, body: null });
-    if (since === d.rev) return new Response(null, { status: 304, headers: CORS });
+    // bez zmian: zwykłe 200 (304 bez treści psuje część klientów HTTP, np. natywny HTTP Androida)
+    if (since === d.rev) return json({ rev: d.rev, unchanged: true });
     return json({ rev: d.rev, at: d.at, device: d.device, body: JSON.parse(d.body) });
   }
 

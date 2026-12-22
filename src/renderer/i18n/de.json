@@ -1614,5 +1614,7 @@
  "Brak połączenia z serwerem profili": "Profilserver nicht erreichbar",
  "Sesja wygasła – zaloguj się ponownie": "Sitzung abgelaufen – bitte erneut anmelden",
  "Za dużo prób logowania – spróbuj za kwadrans": "Zu viele Anmeldeversuche – versuche es in 15 Minuten erneut",
- "Nazwa: 3–24 znaki – litery, cyfry, _ . -": "Name: 3–24 Zeichen – Buchstaben, Ziffern, _ . -"
+ "Nazwa: 3–24 znaki – litery, cyfry, _ . -": "Name: 3–24 Zeichen – Buchstaben, Ziffern, _ . -",
+ "Masz już profil JustMusic? ": "Schon ein JustMusic-Profil? ",
+ " – ustawienia i biblioteka przyjdą same.": " – Einstellungen und Bibliothek kommen automatisch."
 }

@@ -5,5 +5,4 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "justmusic-sync"
-# database_id uzupełnia się po `wrangler d1 create justmusic-sync`
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "471c7c76-7111-48c2-8cc2-7519cd20e02d"

@@ -129,7 +129,15 @@ async function applySnap(snap) {
       if (JSON.stringify(S.settings) !== before) {
         saveSettings();
         (await import('./theme.js')).applyAll();
-        if (S.settings.lang !== langBefore) await (await import('./i18n.js')).setupI18n(S.settings.lang);
+        if (S.settings.lang !== langBefore) {
+          // zmiana języka wymaga przeładowania interfejsu (jak przy ręcznej zmianie) – muzyka gra dalej
+          const player = await import('./player.js');
+          const wasPlaying = player.P.playing;
+          player.saveSession();
+          S.data.session = { ...(S.data.session || {}), resumeAfterReload: { playing: wasPlaying } };
+          (await import('./state.js')).flush();
+          setTimeout(() => location.reload(), 300);
+        }
         emit('settings');
       }
     }
@@ -154,7 +162,7 @@ let pushTimer = null;
 async function pull() {
   if (!acct) return;
   const r = await api('GET', `/v1/sync?rev=${acct.rev || 0}`);
-  if (r.status === 304) return;
+  if (r.status === 304 || r.unchanged) return;
   if (!r.body) { acct.rev = r.rev || 0; acct.hash = null; store(); return; } // pusty profil – wyśle push
   const dirty = hashOf(snapshot()) !== acct.hash;
   if (dirty && acct.hash) {
