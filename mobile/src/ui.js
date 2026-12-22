@@ -13,7 +13,8 @@ const P = player.P;
 
 // ---------- szuflada z menu ----------
 const scrim = h('div.m-scrim', { on: { click: () => drawer(false) } });
-document.body.append(scrim);
+// tło musi być w #app (ten sam kontekst warstw co menu) – w <body> przykrywało menu i łapało dotknięcia
+document.getElementById('app').append(scrim);
 const drawer = (open) => root.classList.toggle('m-drawer', open);
 
 function ensureMenuButton() {
