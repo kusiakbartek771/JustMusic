@@ -12,6 +12,8 @@
 //   PUT    /v1/presence      { status, activity }   (aplikacje wysyłają co minutę)
 //   GET    /v1/ws?token=…                   WebSocket: zdarzenia na żywo (Hub – Durable Object)
 
+import { serversApi, roomPeople } from './servers.js';
+
 const ONLINE_MS = 150_000; // bez sygnału dłużej = offline
 const MAX_TEXT = 2000;
 const STATUSES = ['online', 'idle', 'dnd', 'invisible'];
@@ -19,7 +21,7 @@ const STATUSES = ['online', 'idle', 'dnd', 'invisible'];
 const pair = (x, y) => (x < y ? [x, y] : [y, x]);
 const conv = (x, y) => pair(x, y).join('|');
 
-async function displayName(db, id) {
+export async function displayName(db, id) {
   const u = await db.prepare('SELECT name FROM users WHERE id = ?').bind(id).first();
   return u?.name || null;
 }
@@ -39,7 +41,7 @@ function publicPresence(row) {
   return { status: row.status || 'online', activity };
 }
 
-async function friendIds(db, me) {
+export async function friendIds(db, me) {
   const { results } = await db.prepare("SELECT a, b FROM friends WHERE (a = ?1 OR b = ?1) AND status = 'accepted'").bind(me).all();
   return results.map((r) => (r.a === me ? r.b : r.a));
 }
@@ -58,7 +60,7 @@ async function areFriends(db, x, y) {
   return !!r;
 }
 
-async function messageOut(db, row) {
+export async function messageOut(db, row) {
   return { id: row.id, from: row.sender, text: row.deleted ? '' : row.text, at: row.at, deleted: !!row.deleted };
 }
 
@@ -67,6 +69,9 @@ export async function talk(req, env, me, url, { json, fail, body, limited }) {
   const p = url.pathname;
   const m = req.method;
   let mt;
+
+  const sv = await serversApi(req, env, me, url, { json, fail, body, limited });
+  if (sv) return sv;
 
   if ((mt = p.match(/^\/v1\/users\/([^/]+)$/)) && m === 'GET') {
     const name = await displayName(db, decodeURIComponent(mt[1]).toLowerCase());
@@ -296,7 +301,7 @@ async function groupOut(db, g, me) {
   const last = await db.prepare('SELECT * FROM messages WHERE conv = ? ORDER BY id DESC LIMIT 1').bind(gconv(g.id)).first();
   const read = await db.prepare('SELECT last FROM reads WHERE user = ? AND peer = ?').bind(me, gconv(g.id)).first();
   const un = await db.prepare('SELECT COUNT(*) AS n FROM messages WHERE conv = ? AND sender != ? AND deleted = 0 AND id > ?').bind(gconv(g.id), me, read?.last || 0).first();
-  return { id: g.id, name: g.name, owner: g.owner, created: g.created, members, last: last ? await messageOut(db, last) : null, unread: un.n };
+  return { id: g.id, name: g.name, owner: g.owner, created: g.created, members, last: last ? await messageOut(db, last) : null, unread: un.n, voice: await roomPeople(db, 'g:' + g.id) };
 }
 async function pushGroup(env, db, gid, event, except = null) {
   for (const m of await membersOf(db, gid)) if (m.id !== except) await push(env, m.id, event);

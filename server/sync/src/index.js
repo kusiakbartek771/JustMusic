@@ -8,6 +8,7 @@
 //   DELETE /v1/account                           usuwa profil i wszystkie dane
 // `key` to PBKDF2(hasło) policzone w aplikacji – serwer nigdy nie widzi hasła.
 
+import { forgetUser } from './servers.js';
 import { talk, connectWs, Hub } from './talk.js';
 export { Hub };
 
@@ -174,6 +175,7 @@ async function handle(req, env) {
   if (t) return t;
 
   if (p === '/v1/account' && req.method === 'DELETE') {
+    await forgetUser(env, me.user);
     await db.batch([
       db.prepare('DELETE FROM data WHERE user = ?').bind(me.user),
       db.prepare('DELETE FROM tokens WHERE user = ?').bind(me.user),

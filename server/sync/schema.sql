@@ -74,3 +74,48 @@ CREATE TABLE IF NOT EXISTS group_members (
   PRIMARY KEY (gid, user)
 );
 CREATE INDEX IF NOT EXISTS group_members_user ON group_members(user);
+
+-- ---------- JustTalk: serwery, kanały, rozmowy głosowe w grupach i kanałach, profile ----------
+CREATE TABLE IF NOT EXISTS servers (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  icon TEXT,                    -- emoji (albo puste = inicjały)
+  color TEXT,                   -- kolor ikony
+  owner TEXT NOT NULL,
+  invite TEXT NOT NULL,         -- kod zaproszenia
+  created INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS servers_invite ON servers(invite);
+CREATE TABLE IF NOT EXISTS server_members (
+  sid TEXT NOT NULL,
+  user TEXT NOT NULL,
+  role TEXT NOT NULL,           -- owner | admin | member
+  joined INTEGER NOT NULL,
+  PRIMARY KEY (sid, user)
+);
+CREATE INDEX IF NOT EXISTS server_members_user ON server_members(user);
+CREATE TABLE IF NOT EXISTS channels (
+  id TEXT PRIMARY KEY,
+  sid TEXT NOT NULL,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL,           -- text | voice
+  topic TEXT,
+  pos INTEGER NOT NULL,
+  created INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS channels_sid ON channels(sid, pos);
+CREATE TABLE IF NOT EXISTS voice (
+  room TEXT NOT NULL,           -- g:<grupa> | v:<kanał głosowy>
+  user TEXT NOT NULL,
+  joined INTEGER NOT NULL,
+  seen INTEGER NOT NULL,
+  muted INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (room, user)
+);
+CREATE INDEX IF NOT EXISTS voice_user ON voice(user);
+CREATE TABLE IF NOT EXISTS profiles (
+  user TEXT PRIMARY KEY,
+  color TEXT,                   -- kolor awatara
+  emoji TEXT,                   -- emoji zamiast inicjałów
+  bio TEXT                      -- opis / własny status
+);
