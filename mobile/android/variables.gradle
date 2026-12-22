@@ -1,6 +1,6 @@
 ext {
-    jmVersionName = '1.10.3'
-    jmVersionCode = 11003
+    jmVersionName = '1.10.4'
+    jmVersionCode = 11004
     minSdkVersion = 26
     compileSdkVersion = 37
     targetSdkVersion = 37
