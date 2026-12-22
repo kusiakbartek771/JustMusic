@@ -12,6 +12,20 @@ const pkg = JSON.parse(fs.readFileSync(path.join(app, 'package.json'), 'utf8'));
 fs.rmSync(www, { recursive: true, force: true });
 fs.cpSync(path.join(app, 'src/renderer'), www, { recursive: true, filter: (p) => !/mini\.(html|css)$|mini-window\.js$/.test(p) });
 
+// pluginy, które działają na telefonie (bez Discorda, okien, nakładek i skrótów globalnych)
+const MOBILE_PLUGINS = ['bouncy', 'visualizer', 'lyrics', 'evenmorecolors'];
+const pluginManifests = [];
+for (const id of MOBILE_PLUGINS) {
+  const src = path.join(app, 'store', id);
+  fs.cpSync(src, path.join(www, 'jm-plugins', id), { recursive: true });
+  const m = JSON.parse(fs.readFileSync(path.join(src, 'manifest.json'), 'utf8'));
+  pluginManifests.push({
+    id, name: m.name || id, version: m.version || '0.0.0', short: m.short || '', description: m.description || m.short || '',
+    author: m.author || '', icon: m.icon || 'puzzle', tags: m.tags || [], main: m.main || 'index.js', style: m.style || null,
+    permissions: m.permissions || [],
+  });
+}
+
 let cfg = {};
 try { cfg = JSON.parse(fs.readFileSync(path.join(app, 'src/main/build-config.json'), 'utf8')); } catch {}
 const BUILD = {
@@ -19,6 +33,7 @@ const BUILD = {
   feedbackUrl: pkg.justmusic?.feedbackUrl || '',
   syncUrl: pkg.justmusic?.syncUrl || '',
   feedbackWebhook: process.env.JM_FEEDBACK_WEBHOOK || cfg.feedbackWebhook || '',
+  plugins: pluginManifests,
 };
 
 const shims = path.join(root, 'src/shims');

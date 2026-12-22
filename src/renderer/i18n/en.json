@@ -1617,5 +1617,6 @@
  "Za dużo prób logowania – spróbuj za kwadrans": "Too many sign-in attempts – try again in 15 minutes",
  "Nazwa: 3–24 znaki – litery, cyfry, _ . -": "Name: 3–24 characters – letters, digits, _ . -",
  "Masz już profil JustMusic? ": "Already have a JustMusic profile? ",
- " – ustawienia i biblioteka przyjdą same.": " – your settings and library will come over automatically."
+ " – ustawienia i biblioteka przyjdą same.": " – your settings and library will come over automatically.",
+ "Na telefonie dostępne są pluginy, które działają bez komputera. Zainstalowane możesz w każdej chwili wyłączyć lub usunąć.": "On the phone you get the plugins that work without a computer. You can turn installed ones off or remove them at any time."
 }

@@ -98,6 +98,15 @@ np.append(
     h('button.icon-btn', { title: 'Kolejka', html: icon('queue'), on: { click: () => { np.classList.add('q-open'); drawQueue(); } } })),
 );
 
+// przyciski pluginów z paska odtwarzania (na telefonie ukrytego) – przenosimy do pełnego odtwarzacza
+const extra = np.querySelector('.m-np-extra');
+function adoptPluginSlot() {
+  const slot = document.querySelector('#player .right > div:first-child');
+  if (slot && slot.parentElement !== extra) extra.append(slot);
+}
+new MutationObserver(adoptPluginSlot).observe(document.getElementById('player'), { childList: true, subtree: true });
+adoptPluginSlot();
+
 // kolejka
 const qList = h('div.m-q-list');
 np.append(h('div.m-q', null,
@@ -161,6 +170,8 @@ function drawTime() {
   tEnd.textContent = d ? fmtTime(d) : '0:00';
 }
 on('track', () => { if (isOpen()) draw(); drawQueue(); });
+// przejście do innego widoku (np. tekst piosenki z przycisku pluginu) zamyka pełny odtwarzacz
+on('route', () => { if (isOpen()) openNp(false); });
 on('state', () => { if (isOpen()) drawState(); });
 on('loading', () => { if (isOpen()) drawState(); });
 on('modes', () => { if (isOpen()) drawState(); });

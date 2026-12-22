@@ -61,7 +61,7 @@ const TABS = [
 ];
 
 // zakładki typowo komputerowe – ukryte w wersji na telefon
-const DESKTOP_TABS = new Set(['layout', 'system', 'plugins', 'shortcuts']);
+const DESKTOP_TABS = new Set(['layout', 'system', 'shortcuts']);
 const tabsFor = () => (S.mobile ? TABS.filter((t) => !DESKTOP_TABS.has(t[0])) : TABS);
 
 let lastTab = 'appearance';
@@ -479,12 +479,14 @@ const SECTIONS = {
 
   // ---------------- pluginy ----------------
   plugins(body) {
-    body.append(h('h2', { text: 'Pluginy' }), h('p', { text: 'JustMusic startuje bez pluginów – pobierz tylko te, których potrzebujesz. Zainstalowane pluginy możesz w każdej chwili wyłączyć lub usunąć.' }));
+    body.append(h('h2', { text: 'Pluginy' }), h('p', { text: S.mobile
+      ? 'Na telefonie dostępne są pluginy, które działają bez komputera. Zainstalowane możesz w każdej chwili wyłączyć lub usunąć.'
+      : 'JustMusic startuje bez pluginów – pobierz tylko te, których potrzebujesz. Zainstalowane pluginy możesz w każdej chwili wyłączyć lub usunąć.' }));
     const installedBox = h('div');
     const storeBox = h('div', null, h('div.spinner-row', null, spinner(), 'Wczytywanie sklepu…'));
     body.append(h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', margin: '4px 0 12px' } },
       h('h3', { text: 'Zainstalowane', style: { margin: '0', flex: '1', fontSize: '17px' } }),
-      btn('Folder pluginów', { icon: 'folder', cls: 'sm ghost', onClick: () => window.jm.plugins.openFolder() }),
+      S.mobile ? null : btn('Folder pluginów', { icon: 'folder', cls: 'sm ghost', onClick: () => window.jm.plugins.openFolder() }),
       btn('Przeładuj', { icon: 'refresh', cls: 'sm ghost', onClick: async () => { await reloadPlugins(); toast('Przeładowano pluginy'); refresh(); } })),
       installedBox,
       h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', margin: '28px 0 12px' } },
@@ -566,7 +568,7 @@ const SECTIONS = {
       if (!items.length) storeBox.append(h('div.empty', { html: `${icon('store')}<p>Sklep jest pusty.</p>` }));
       storeBox.append(grid);
       const urlRow = textRow('Zdalny katalog pluginów (opcjonalnie)', 'Adres pliku JSON z listą pluginów (HTTPS). Puste = tylko katalog dołączony do aplikacji.', S.settings.plugins, 'catalogUrl', 'https://…/catalog.json');
-      storeBox.append(group('Zaawansowane', urlRow, h('div.setting', null, h('div.lbl', { html: '<b>Własne pluginy</b><small>Wrzuć folder z <span class="code">manifest.json</span> do folderu pluginów i kliknij „Przeładuj”. Dokumentacja API: <span class="code">store/README.md</span>.</small>' }))));
+      if (!S.mobile) storeBox.append(group('Zaawansowane', urlRow, h('div.setting', null, h('div.lbl', { html: '<b>Własne pluginy</b><small>Wrzuć folder z <span class="code">manifest.json</span> do folderu pluginów i kliknij „Przeładuj”. Dokumentacja API: <span class="code">store/README.md</span>.</small>' }))));
     }).catch((e) => storeBox.replaceChildren(h('div.banner.warn', { html: `${icon('alert')}<div class="grow">${esc(e.message)}</div>` })));
   },
 

@@ -245,7 +245,9 @@ function makeApi(p, disposers) {
   return api;
 }
 
-const url = (p) => `jm://app/plugins/${p.id}/${p.main}?v=${Date.now()}`;
+// na telefonie pluginy są dołączone do aplikacji (window.jm.pluginBase), na komputerze serwuje je jm://
+const base = () => window.jm.pluginBase || 'jm://app/plugins';
+const url = (p) => `${base()}/${p.id}/${p.main}?v=${Date.now()}`;
 // Import pluginu z jedną ponowną próbą (np. pliki dopiero co się zapisały) i zrozumiałym błędem, gdy pliku brak.
 async function loadModule(p) {
   try {
@@ -269,7 +271,7 @@ async function activate(p) {
   plugins.active.set(p.id, { disposers });
   try {
     if (p.style) {
-      const styleEl = h('link', { rel: 'stylesheet', href: `jm://app/plugins/${p.id}/${p.style}?v=${Date.now()}` });
+      const styleEl = h('link', { rel: 'stylesheet', href: `${base()}/${p.id}/${p.style}?v=${Date.now()}` });
       document.head.append(styleEl);
       disposers.push(() => styleEl.remove());
     }

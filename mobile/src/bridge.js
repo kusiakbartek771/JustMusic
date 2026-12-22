@@ -170,6 +170,12 @@ async function sendFeedback(msg) {
   return true;
 }
 
+// ---------- pluginy ----------
+const PLUGINS_KEY = 'jm:plugins';
+const installedIds = () => { try { return JSON.parse(localStorage.getItem(PLUGINS_KEY) || '[]'); } catch { return []; } };
+const setInstalled = (ids) => localStorage.setItem(PLUGINS_KEY, JSON.stringify(ids));
+const installedPlugins = () => BUILD.plugins.filter((p) => installedIds().includes(p.id));
+
 // ---------- niedostępne na telefonie ----------
 const off = () => Promise.reject(new Error('Niedostępne w wersji na telefon'));
 const nothing = () => Promise.resolve(null);
@@ -265,7 +271,15 @@ window.jm = {
       return { playlists, errors };
     },
   },
-  plugins: { list: async () => [], openFolder: off, catalog: off, install: off, uninstall: off },
+  // pluginy dołączone do aplikacji (scripts/build-www.mjs) – „instalacja” tylko je włącza na liście
+  plugins: {
+    list: async () => installedPlugins(),
+    openFolder: off,
+    catalog: async () => ({ items: BUILD.plugins.map((p) => ({ ...p, remote: false })), error: null }),
+    install: async (id) => { setInstalled([...new Set([...installedIds(), id])]); return installedPlugins(); },
+    uninstall: async (id) => { setInstalled(installedIds().filter((x) => x !== id)); return installedPlugins(); },
+  },
+  pluginBase: '/jm-plugins',
   window: { minimize: nothing, toggleMaximize: nothing, close: nothing, state: async () => ({ maximized: true, fullscreen: false, focused: true }), onState: noListen },
   mini: { open: off, toggle: nothing, close: nothing, isOpen: async () => false, state: () => {}, onChanged: noListen },
   system: {
