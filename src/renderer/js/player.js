@@ -293,7 +293,8 @@ function liveSilenceAtEnd(left, full) {
 }
 
 // ---------------- źródła ----------------
-const mediaUrl = (p) => `jm://app/media?p=${encodeURIComponent(p)}`;
+// na telefonie pliki serwuje lokalny serwer aplikacji (window.jm.mediaBase), na komputerze protokół jm://
+const mediaUrl = (p) => `${window.jm.mediaBase || 'jm://app'}/media?p=${encodeURIComponent(p)}`;
 
 async function ytIdFor(track) {
   if (track.ytId) return track.ytId;

@@ -1537,5 +1537,13 @@
  "Nic nie znaleziono. Zmień wyszukiwane słowa.": "Нічого не знайдено. Спробуйте інші слова.",
  "Wybierz, które nagranie z YouTube ma grać dla utworu": "Виберіть, який запис з YouTube гратиме для треку",
  "Zmieniono nagranie": "Запис змінено",
- "Zmieniono nagranie – pobieram nową wersję": "Запис змінено – завантажую нову версію"
+ "Zmieniono nagranie – pobieram nową wersję": "Запис змінено – завантажую нову версію",
+ "Wyszukiwanie i odtwarzanie przez wbudowany silnik NewPipe.": "Пошук і відтворення через вбудований рушій NewPipe.",
+ "Pobrane utwory są w formacie M4A i widzą je też inne odtwarzacze.": "Завантажені треки зберігаються у форматі M4A, їх бачать і інші програвачі.",
+ "Nowa wersja na telefon to plik APK z GitHuba – przycisk otworzy go do pobrania, a potem wystarczy go zainstalować (dane zostają).": "Нова версія для телефона – це файл APK з GitHub: кнопка відкриє його для завантаження, потім просто встановіть його (дані залишаться).",
+ "Muzyka w telefonie": "Музика на телефоні",
+ "Zwiń": "Згорнути",
+ "Kolejka jest pusta.": "Черга порожня.",
+ "Niedostępne w wersji na telefon": "Недоступно у версії для телефона",
+ "Brak zgody na dostęp do muzyki w telefonie": "Немає дозволу на доступ до музики на телефоні"
 }

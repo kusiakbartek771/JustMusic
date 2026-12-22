@@ -1525,5 +1525,14 @@
  "Nic nie znaleziono. Zmień wyszukiwane słowa.": "Nothing found. Try different search words.",
  "Wybierz, które nagranie z YouTube ma grać dla utworu": "Choose which YouTube recording plays for",
  "Zmieniono nagranie": "Recording changed",
- "Zmieniono nagranie – pobieram nową wersję": "Recording changed – downloading the new version"
+ "Zmieniono nagranie – pobieram nową wersję": "Recording changed – downloading the new version",
+ "Wyszukiwanie i odtwarzanie przez wbudowany silnik NewPipe.": "Search and playback through the built-in NewPipe engine.",
+ "Pobrane utwory są w formacie M4A i widzą je też inne odtwarzacze.": "Downloaded tracks are saved as M4A and other players can see them too.",
+ "Nowa wersja na telefon to plik APK z GitHuba – przycisk otworzy go do pobrania, a potem wystarczy go zainstalować (dane zostają).": "A new phone version is an APK file from GitHub – the button opens it for download, then just install it (your data stays).",
+ "Muzyka w telefonie": "Music on this phone",
+ "Zwiń": "Collapse",
+ "Kolejka jest pusta.": "The queue is empty.",
+ "Menu": "Menu",
+ "Niedostępne w wersji na telefon": "Not available in the phone version",
+ "Brak zgody na dostęp do muzyki w telefonie": "No permission to access music on this phone"
 }

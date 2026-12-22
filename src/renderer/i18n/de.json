@@ -1525,5 +1525,13 @@
  "Nic nie znaleziono. Zmień wyszukiwane słowa.": "Nichts gefunden. Versuche andere Suchbegriffe.",
  "Wybierz, które nagranie z YouTube ma grać dla utworu": "Wähle, welche YouTube-Aufnahme gespielt wird für",
  "Zmieniono nagranie": "Aufnahme geändert",
- "Zmieniono nagranie – pobieram nową wersję": "Aufnahme geändert – neue Version wird heruntergeladen"
+ "Zmieniono nagranie – pobieram nową wersję": "Aufnahme geändert – neue Version wird heruntergeladen",
+ "Wyszukiwanie i odtwarzanie przez wbudowany silnik NewPipe.": "Suche und Wiedergabe über die eingebaute NewPipe-Engine.",
+ "Pobrane utwory są w formacie M4A i widzą je też inne odtwarzacze.": "Heruntergeladene Titel werden als M4A gespeichert und sind auch in anderen Playern sichtbar.",
+ "Nowa wersja na telefon to plik APK z GitHuba – przycisk otworzy go do pobrania, a potem wystarczy go zainstalować (dane zostają).": "Eine neue Version fürs Handy ist eine APK-Datei von GitHub – der Button öffnet sie zum Herunterladen, danach einfach installieren (deine Daten bleiben).",
+ "Muzyka w telefonie": "Musik auf diesem Handy",
+ "Zwiń": "Einklappen",
+ "Kolejka jest pusta.": "Die Warteschlange ist leer.",
+ "Niedostępne w wersji na telefon": "In der Handy-Version nicht verfügbar",
+ "Brak zgody na dostęp do muzyki w telefonie": "Keine Berechtigung für den Zugriff auf Musik auf dem Handy"
 }

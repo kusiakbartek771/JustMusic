@@ -294,7 +294,7 @@ registerView('library', (root) => {
     h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' } },
       h('h1.page-title', { text: 'Biblioteka', style: { flex: '1', margin: '0' } }),
       status,
-      btn('Dodaj pliki', { icon: 'file', cls: 'sm', onClick: addFilesDialog }),
+      S.mobile ? null : btn('Dodaj pliki', { icon: 'file', cls: 'sm', onClick: addFilesDialog }),
       btn('Dodaj folder', { icon: 'folderPlus', cls: 'sm', onClick: addFolder }),
       btn('Duplikaty', { icon: 'copy', cls: 'sm ghost', title: 'Znajdź powtórzone utwory w playlistach i polubionych', onClick: () => import('./dupes.js').then((m) => m.scanAllDupes()) }),
       iconBtn('refresh', 'Skanuj ponownie', () => rescan(true), 'sm')),
@@ -721,8 +721,8 @@ registerView('downloads', (root) => {
   pad.append(
     h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' } },
       h('h1.page-title', { text: 'Pobrane', style: { flex: '1', margin: '0' } }),
-      btn('Otwórz folder', { icon: 'folder', cls: 'sm', onClick: () => window.jm.shell.open(cfg.dir) }),
-      btn('Zmień folder', { icon: 'edit', cls: 'sm ghost', onClick: async () => {
+      S.mobile ? null : btn('Otwórz folder', { icon: 'folder', cls: 'sm', onClick: () => window.jm.shell.open(cfg.dir) }),
+      S.mobile ? null : btn('Zmień folder', { icon: 'edit', cls: 'sm ghost', onClick: async () => {
         const d = await window.jm.dialog.folder('Folder na pobraną muzykę');
         if (d) { cfg.dir = d; saveSettings(); refresh(); }
       } })),
@@ -865,7 +865,7 @@ registerView('import', (root, param) => {
     if (!isYt) {
       out.append(h('div.view-pad', { style: { paddingTop: '0' } }, h('div.banner', { html: `${icon('info')}<div class="grow"><b>Jak działa Spotify w JustMusic?</b><br><span class="muted">Pobieramy listę utworów (tytuł, wykonawca, długość) i automatycznie dopasowujemy każdy utwór do nagrania na YouTube – bez konta Premium. Bez kluczy API działa do ~50 utworów na playlistę; dla dłuższych dodaj darmowe klucze w Ustawieniach → Spotify.</span></div>` })));
     }
-    setTimeout(() => input.focus(), 30);
+    if (!S.mobile) setTimeout(() => input.focus(), 30); // na telefonie bez wysuwania klawiatury
     return () => { alive = false; };
   }
 

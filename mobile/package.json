@@ -1,0 +1,20 @@
+{
+  "name": "justmusic-mobile",
+  "version": "1.9.4",
+  "private": true,
+  "description": "JustMusic na Androida (Capacitor) – ten sam interfejs co wersja na komputer",
+  "scripts": {
+    "www": "node scripts/build-www.mjs",
+    "sync": "node scripts/build-www.mjs && cap sync android",
+    "apk": "node scripts/build-www.mjs && cap sync android && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0",
+    "esbuild": "0.28.2"
+  }
+}

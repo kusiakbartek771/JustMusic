@@ -102,6 +102,26 @@ i wczytaj ją w **Import → Plik CSV / TXT**. Rozpoznawane kolumny: tytuł (np.
 album, długość, identyfikator Spotify i „Playlist name” (kilka playlist w jednym pliku).
 Plik TXT: jeden utwór w linii, „Wykonawca - Tytuł”.
 
+## Na telefon (Android)
+
+Folder `mobile/` to JustMusic na Androida: ten sam interfejs (`src/renderer`) w aplikacji Capacitor,
+a zamiast procesu głównego Electrona – natywny most (`mobile/android/.../JustNativePlugin.java`):
+
+- YouTube przez NewPipe Extractor (wyszukiwanie, playlisty, kanały, dźwięk) i lokalny serwer
+  `127.0.0.1` jako odpowiednik `jm://`,
+- pobieranie do `Muzyka/JustMusic` (M4A), muzyka z telefonu (MediaStore),
+- odtwarzanie w tle z powiadomieniem, ekranem blokady i przyciskami słuchawek,
+- import Spotify / CSV / M3U, kopie zapasowe, aktualizacje (APK z GitHub Releases).
+
+Wyłączone (typowo komputerowe): okno i mini odtwarzacz, skróty globalne, zasobnik, Discord,
+nakładki, widżety, pluginy, yt-dlp/ffmpeg (bez wyrównywania głośności i konwersji do MP3).
+
+```bash
+cd mobile && npm ci
+./run.sh                 # emulator/telefon przez adb (wersja debug)
+npm run apk              # podpisany APK (klucz: android/keystore.properties albo zmienne JM_KEYSTORE…)
+```
+
 ## Struktura projektu
 
 ```

@@ -56,6 +56,10 @@ const TABS = [
   ['about', 'info', 'O aplikacji'],
 ];
 
+// zakładki typowo komputerowe – ukryte w wersji na telefon
+const DESKTOP_TABS = new Set(['layout', 'system', 'plugins', 'shortcuts']);
+const tabsFor = () => (S.mobile ? TABS.filter((t) => !DESKTOP_TABS.has(t[0])) : TABS);
+
 let lastTab = 'appearance';
 const openPluginSettings = new Set(); // rozwinięte panele ustawień pluginów
 
@@ -93,7 +97,7 @@ registerView('settings', (root, tab) => {
   tab = tab || lastTab;
   lastTab = tab;
   const nav = h('div.settings-nav', null, h('h2', { text: 'Ustawienia' }));
-  for (const [k, ic, label] of TABS) {
+  for (const [k, ic, label] of tabsFor()) {
     nav.append(h('button.nav-item' + (k === tab ? '.on' : ''), { html: `${icon(ic)}<span>${esc(label)}</span>`, on: { click: () => navigate('settings', k, { replace: true }) } }));
   }
   const body = h('div.settings-body');
@@ -253,15 +257,15 @@ const SECTIONS = {
     const measured = Object.values(S.data.lufs || {}).filter((v) => typeof v === 'number').length;
     const cur = P.current ? lufsOf(P.current) : null;
     body.append(group('Głośność i przejścia',
-      toggleRow('Wyrównuj głośność utworów', `Głośne utwory są ściszane, a ciche podbijane, więc nie trzeba co chwilę ruszać suwakiem. Głośność mierzy ffmpeg w tle (zapamiętane: ${measured})${cur !== null ? ` · bieżący utwór: ${cur} LUFS` : ''}.${loudnessAvailable() ? '' : ' <b>Brak ffmpeg – zainstaluj go w zakładce Pobieranie.</b>'}`, pb, 'normalize', applyNormalize),
-      selectRow('Docelowa głośność', 'Im ciszej, tym więcej utworów jest wyrównywanych.', pb, 'normTarget', [[-11, 'Głośno (−11 LUFS)'], [-14, 'Standard (−14 LUFS, jak Spotify)'], [-18, 'Cicho (−18 LUFS)']], applyNormalize),
+      S.mobile ? null : toggleRow('Wyrównuj głośność utworów', `Głośne utwory są ściszane, a ciche podbijane, więc nie trzeba co chwilę ruszać suwakiem. Głośność mierzy ffmpeg w tle (zapamiętane: ${measured})${cur !== null ? ` · bieżący utwór: ${cur} LUFS` : ''}.${loudnessAvailable() ? '' : ' <b>Brak ffmpeg – zainstaluj go w zakładce Pobieranie.</b>'}`, pb, 'normalize', applyNormalize),
+      S.mobile ? null : selectRow('Docelowa głośność', 'Im ciszej, tym więcej utworów jest wyrównywanych.', pb, 'normTarget', [[-11, 'Głośno (−11 LUFS)'], [-14, 'Standard (−14 LUFS, jak Spotify)'], [-18, 'Cicho (−18 LUFS)']], applyNormalize),
       rangeRow('Płynne przejścia (crossfade)', 'Koniec utworu przenika się z początkiem następnego. 0 = wyłączone.', pb, 'crossfade', 0, 12, 1, ' s'),
       toggleRow('Bez przerw między utworami (gapless)', 'Następny utwór jest wczytywany zawczasu i startuje od razu – albumy grają bez ciszy.', pb, 'gapless'),
       toggleRow('Pomijaj ciszę na początku i końcu', 'Cisza przed muzyką i po niej jest przeskakiwana. Z ffmpeg dokładnie (mierzy ją razem z głośnością), bez niego – tylko cisza na końcu, wykrywana na żywo. Cisza w środku utworu zostaje.', pb, 'trimSilence', () => { if (P.current) measure(P.current, true); }),
     ));
     body.append(group('Zachowanie',
       rangeRow('Płynne wyciszanie (pauza/wznowienie)', null, pb, 'fadeMs', 0, 1000, 50, ' ms'),
-      rangeRow('Krok przewijania (Shift+←/→)', null, pb, 'seekStep', 5, 30, 5, ' s'),
+      S.mobile ? null : rangeRow('Krok przewijania (Shift+←/→)', null, pb, 'seekStep', 5, 30, 5, ' s'),
       toggleRow('Wznawiaj ostatnią sesję', 'Po uruchomieniu przywraca kolejkę i pozycję utworu.', pb, 'resume'),
       toggleRow('Wstępne ładowanie utworów', 'Utwory z YouTube startują szybciej: adres jest szykowany dla wyników wyszukiwania, utworu pod kursorem i następnego w kolejce.', pb, 'prefetch'),
     ));
@@ -276,7 +280,8 @@ const SECTIONS = {
     const cfg = S.settings.downloads;
     body.append(h('h2', { text: 'Pobieranie' }), h('p', { text: 'Pobieraj muzykę na dysk i słuchaj offline – bez limitów.' }));
     const engine = h('div');
-    body.append(group('Silnik (yt-dlp i ffmpeg)', engine));
+    // na telefonie: wbudowany silnik NewPipe, bez yt-dlp i ffmpeg
+    if (!S.mobile) body.append(group('Silnik (yt-dlp i ffmpeg)', engine));
     const drawEngine = async (fresh = false) => {
       engine.replaceChildren(h('div.spinner-row', null, spinner(), 'Sprawdzanie…'));
       try { if (fresh || !S.ytStatus) S.ytStatus = await window.jm.yt.status(); } catch {}
@@ -302,20 +307,21 @@ const SECTIONS = {
         ffmpegRow(st, () => drawEngine(true)),
       );
     };
-    drawEngine();
+    if (!S.mobile) drawEngine();
 
     const dirLabel = h('span.code', { text: cfg.dir });
     body.append(group('Pliki',
-      row('Folder docelowy', null, dirLabel, btn('Zmień', { cls: 'sm', icon: 'folder', onClick: async () => {
+      S.mobile ? row('Folder docelowy', 'Pobrane utwory są w formacie M4A i widzą je też inne odtwarzacze.', dirLabel) : row('Folder docelowy', null, dirLabel, btn('Zmień', { cls: 'sm', icon: 'folder', onClick: async () => {
         const d = await window.jm.dialog.folder('Folder na pobraną muzykę');
         if (d) { cfg.dir = d; dirLabel.textContent = d; saveSettings(); }
       } })),
-      selectRow('Format', 'M4A (AAC) nie wymaga konwersji – najszybszy i najwyższa jakość źródła. MP3/OPUS wymagają ffmpeg.', cfg, 'format', [['m4a', 'M4A (AAC) – zalecany'], ['mp3', 'MP3 (najlepsza jakość VBR)'], ['opus', 'OPUS'], ['best', 'Oryginał (bez konwersji)']]),
-      toggleRow('Zapisuj czyste tagi', 'Tytuł, wykonawca i album z JustMusic/Spotify zamiast tytułu filmu (wymaga ffmpeg).', cfg, 'tag'),
+      S.mobile ? null : selectRow('Format', 'M4A (AAC) nie wymaga konwersji – najszybszy i najwyższa jakość źródła. MP3/OPUS wymagają ffmpeg.', cfg, 'format', [['m4a', 'M4A (AAC) – zalecany'], ['mp3', 'MP3 (najlepsza jakość VBR)'], ['opus', 'OPUS'], ['best', 'Oryginał (bez konwersji)']]),
+      S.mobile ? null : toggleRow('Zapisuj czyste tagi', 'Tytuł, wykonawca i album z JustMusic/Spotify zamiast tytułu filmu (wymaga ffmpeg).', cfg, 'tag'),
       selectRow('Równoległe pobieranie', null, cfg, 'concurrent', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [6, '6']]),
     ));
 
     const cacheRow = h('div');
+    if (S.mobile) return;
     body.append(group('Bufor odtwarzania', cacheRow));
     const drawCache = async () => {
       const info = await window.jm.cache.info().catch(() => ({ size: 0, count: 0 }));
@@ -329,12 +335,12 @@ const SECTIONS = {
   youtube(body) {
     const y = S.settings.youtube;
     const push = () => window.jm.yt.config(y);
-    body.append(h('h2', { text: 'YouTube' }), h('p', { text: 'Wyszukiwanie i odtwarzanie przez yt-dlp.' }));
+    body.append(h('h2', { text: 'YouTube' }), h('p', { text: S.mobile ? 'Wyszukiwanie i odtwarzanie przez wbudowany silnik NewPipe.' : 'Wyszukiwanie i odtwarzanie przez yt-dlp.' }));
     body.append(group('Wyszukiwanie',
-      selectRow('Źródło wyszukiwania', 'YouTube Music zwraca czystsze wyniki muzyczne (eksperymentalne).', y, 'searchMode', [['youtube', 'YouTube'], ['music', 'YouTube Music']], push),
+      S.mobile ? null : selectRow('Źródło wyszukiwania', 'YouTube Music zwraca czystsze wyniki muzyczne (eksperymentalne).', y, 'searchMode', [['youtube', 'YouTube'], ['music', 'YouTube Music']], push),
       selectRow('Liczba wyników', null, y, 'results', [[15, '15'], [25, '25'], [40, '40'], [60, '60']], push),
     ));
-    body.append(group('Zaawansowane',
+    if (!S.mobile) body.append(group('Zaawansowane',
       selectRow('Cookies z przeglądarki', 'Pomaga, gdy YouTube prosi o potwierdzenie „nie jestem botem” lub dla treści z ograniczeniem wiekowym.', y, 'cookiesBrowser',
         [['', 'Wyłączone'], ['firefox', 'Firefox'], ['chrome', 'Chrome'], ['chromium', 'Chromium'], ['brave', 'Brave'], ['edge', 'Edge'], ['opera', 'Opera'], ['vivaldi', 'Vivaldi'], ['safari', 'Safari']], push),
       toggleRow('Wbudowany runtime JS', 'Udostępnia yt-dlp silnik JavaScript (Node/Electron) wymagany przez YouTube.', y, 'jsRuntime', push),
@@ -364,7 +370,7 @@ const SECTIONS = {
   library(body) {
     const lib = S.settings.library;
     body.append(h('h2', { text: 'Biblioteka' }), h('p', { text: 'Foldery z Twoją muzyką. Obsługiwane: MP3, M4A, FLAC, OGG, OPUS, WAV, AAC, WEBM.' }));
-    const rows = lib.folders.map((f) => row(f, null, btn('Otwórz', { cls: 'sm ghost', onClick: () => window.jm.shell.open(f) }), btn('Usuń', { cls: 'sm danger', onClick: () => { removeFolder(f); refresh(); } })));
+    const rows = lib.folders.map((f) => row(f === 'Telefon' && S.mobile ? 'Muzyka w telefonie' : f, null, S.mobile ? null : btn('Otwórz', { cls: 'sm ghost', onClick: () => window.jm.shell.open(f) }), btn('Usuń', { cls: 'sm danger', onClick: () => { removeFolder(f); refresh(); } })));
     body.append(group('Foldery',
       ...(rows.length ? rows : [h('div.setting.muted', { text: 'Brak folderów.' })]),
       h('div.setting', null, btn('Dodaj folder', { icon: 'folderPlus', primary: true, onClick: async () => { await addFolder(); refresh(); } }), btn('Skanuj teraz', { icon: 'refresh', onClick: () => rescan(true) })),
@@ -545,7 +551,7 @@ const SECTIONS = {
   about(body) {
     body.append(h('div', { style: { display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px' } },
       h('div.brand', { html: `<div class="logo" style="width:56px;height:56px;border-radius:16px">${icon('logo')}</div>` }),
-      h('div', { html: `<h2 style="margin:0">JustMusic</h2><span class="muted">Wersja ${esc(S.version)} · ${esc({ win32: 'Windows', darwin: 'macOS', linux: 'Linux' }[S.platform] || S.platform)}</span>` })));
+      h('div', { html: `<h2 style="margin:0">JustMusic</h2><span class="muted">Wersja ${esc(S.version)} · ${esc({ win32: 'Windows', darwin: 'macOS', linux: 'Linux', android: 'Android' }[S.platform] || S.platform)}</span>` })));
     body.append(group('Aktualizacje', updatesPanel(row, toggleRow)));
     body.append(group('Pomoc i opinie',
       row('Ekran powitalny', 'Przejdź jeszcze raz przez podstawowe ustawienia.', btn('Pokaż', { cls: 'sm', icon: 'sparkles', onClick: () => import('./onboarding.js').then((m) => m.openOnboarding()) })),
@@ -553,7 +559,7 @@ const SECTIONS = {
       S.config?.feedbackDirect ? row('Ankieta', '30 sekund, anonimowo – pomaga zdecydować, co ulepszyć.', btn('Wypełnij', { cls: 'sm', onClick: () => import('./survey.js').then((m) => m.openSurvey(false)) })) : null,
     ));
     body.append(group('Twoje dane',
-      row('Folder danych aplikacji', `<span class="code">${esc(S.paths.userData)}</span>`, btn('Otwórz', { cls: 'sm', onClick: () => window.jm.shell.open(S.paths.userData) })),
+      S.mobile ? null : row('Folder danych aplikacji', `<span class="code">${esc(S.paths.userData)}</span>`, btn('Otwórz', { cls: 'sm', onClick: () => window.jm.shell.open(S.paths.userData) })),
       row('Eksport i import ustawień', 'Zapisz ustawienia i bibliotekę (playlisty, polubione, zakładki) do pliku albo wczytaj je z pliku – np. na nowym komputerze.',
         btn('Eksportuj', { cls: 'sm', icon: 'download', onClick: () => import('./backup.js').then((m) => m.exportBackup()) }),
         btn('Importuj', { cls: 'sm ghost', icon: 'upload', onClick: () => import('./backup.js').then((m) => m.importBackup()) })),

@@ -1,0 +1,223 @@
+/* JustMusic na telefon: jeden panel, wysuwane menu, dolny pasek zakładek, mały pasek odtwarzania
+   i pełnoekranowy odtwarzacz (mobile/src/ui.js). Nadpisuje układ z css/app.css. */
+
+html.mobile {
+  --titlebar-h: 56px;
+  --player-h: 64px;
+  --tabbar-h: 58px;
+  --row-h: 60px;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+html.mobile body { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+html.mobile input, html.mobile textarea, html.mobile [contenteditable] { user-select: text; -webkit-user-select: text; }
+
+/* ---------- układ ---------- */
+html.mobile #app {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-areas: "titlebar" "main" "player" "tabbar" !important;
+  grid-template-rows: auto minmax(0, 1fr) auto auto !important;
+  padding: var(--sat) 0 0 !important;
+  gap: 0 !important;
+  height: 100dvh;
+}
+html.mobile .resizer { display: none !important; }
+html.mobile .panel { border-radius: 0 !important; border: 0 !important; }
+html.mobile #main { background: transparent; }
+
+/* ---------- górny pasek: menu + wyszukiwarka ---------- */
+html.mobile #titlebar { height: var(--titlebar-h); padding: 0 10px; gap: 6px; -webkit-app-region: none; }
+html.mobile #titlebar .brand,
+html.mobile #titlebar .nav-btns,
+html.mobile #titlebar .win-ctrls,
+html.mobile #titlebar .searchbox kbd,
+html.mobile #titlebar > .icon-btn:not(.m-menu),
+html.mobile #titlebar .tb-right > .icon-btn { display: none !important; }
+html.mobile #titlebar .searchbox { flex: 1; margin: 0; height: 40px; }
+html.mobile #titlebar .searchbox input { font-size: 16px; } /* bez powiększania strony przy pisaniu */
+html.mobile .m-menu { width: 40px; height: 40px; flex: none; }
+html.mobile .m-menu svg { width: 22px; height: 22px; }
+
+/* ---------- menu boczne jako szuflada ---------- */
+html.mobile #sidebar {
+  display: flex !important;
+  position: fixed; z-index: 960; top: 0; bottom: 0; left: 0;
+  width: min(86vw, 340px);
+  padding-top: var(--sat); padding-bottom: var(--sab);
+  background: var(--surface) !important;
+  transform: translateX(-105%);
+  transition: transform 220ms cubic-bezier(.2, .8, .2, 1);
+  box-shadow: 0 0 40px rgb(0 0 0 / .5);
+}
+html.mobile.m-drawer #sidebar { transform: none; }
+html.mobile .m-scrim {
+  position: fixed; inset: 0; z-index: 955; background: rgb(0 0 0 / .5);
+  opacity: 0; pointer-events: none; transition: opacity 200ms;
+}
+html.mobile.m-drawer .m-scrim { opacity: 1; pointer-events: auto; }
+html.mobile #sidebar .nav-item { min-height: 46px; font-size: 15px; }
+
+/* kolejka po prawej – na telefonie w pełnoekranowym odtwarzaczu */
+html.mobile #queue { display: none !important; }
+
+/* ---------- mały pasek odtwarzania ---------- */
+html.mobile #player {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  height: var(--player-h);
+  padding: 0 8px 0 10px;
+  gap: 4px;
+  background: color-mix(in srgb, var(--surface) 92%, var(--accent) 8%) !important;
+}
+html.mobile #player .np { gap: 10px; }
+html.mobile #player .np .cover { width: 46px !important; height: 46px !important; }
+html.mobile #player .np > .icon-btn { display: none; }
+html.mobile #player .right { display: none; }
+html.mobile #player .center { flex-direction: row; gap: 0; }
+html.mobile #player .controls { gap: 2px; }
+html.mobile #player .controls > :first-child,
+html.mobile #player .controls > :nth-child(2),
+html.mobile #player .controls > :last-child { display: none; }
+html.mobile #player .controls .main-play { width: 42px; height: 42px; }
+html.mobile #player .controls .icon-btn { width: 42px; height: 42px; }
+/* pasek postępu jako cienka linia na górze */
+html.mobile #player .seek { position: absolute; left: 0; right: 0; top: -1px; max-width: none; height: 3px; gap: 0; pointer-events: none; }
+html.mobile #player .seek .time { display: none; }
+html.mobile #player .seek .bar { height: 3px; }
+html.mobile #player .seek .bar .track { height: 3px !important; border-radius: 0; }
+html.mobile #player .seek .bar .fill { background: var(--accent); border-radius: 0; }
+html.mobile #player .seek .knob, html.mobile #player .seek .hover-time, html.mobile #player .seek .marks { display: none; }
+
+/* ---------- dolny pasek zakładek ---------- */
+.m-tabbar { display: none; }
+html.mobile .m-tabbar {
+  grid-area: tabbar;
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  height: calc(var(--tabbar-h) + var(--sab)); padding-bottom: var(--sab);
+  background: var(--surface); border-top: 1px solid var(--border);
+}
+html.mobile .m-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border: 0; background: none; color: var(--text-dim); font-size: 11px; font-weight: 600; font-family: inherit;
+}
+html.mobile .m-tab svg { width: 22px; height: 22px; }
+html.mobile .m-tab.on { color: var(--text); }
+html.mobile .m-tab.on svg { color: var(--accent); }
+
+/* ---------- treść ---------- */
+html.mobile .view-pad { padding: 16px 14px 28px; }
+html.mobile .page-title { font-size: 26px; }
+html.mobile .icon-btn { min-width: 40px; min-height: 40px; }
+html.mobile .tl { padding: 0 4px 24px; }
+html.mobile .tl-head { display: none; }
+html.mobile .tl, html.mobile .tl.no-album { --tl-cols: minmax(0, 1fr) 44px; }
+html.mobile .row { padding: 0 6px 0 10px; gap: 8px; }
+html.mobile .row .c-idx, html.mobile .row .c-album, html.mobile .row .c-src, html.mobile .row .c-dur { display: none !important; }
+html.mobile .row .c-act, html.mobile .row .c-act .icon-btn { opacity: 1 !important; visibility: visible !important; }
+html.mobile .row .c-act [data-act="like"] { display: none; }
+html.mobile .row .c-main .cover { width: 44px; height: 44px; }
+
+/* nagłówki playlist / albumów / wykonawców jeden pod drugim */
+html.mobile .view-head { flex-direction: column; align-items: flex-start; gap: 14px; padding: 18px 16px 10px; }
+html.mobile .view-head .big-cover { width: min(58vw, 230px); height: min(58vw, 230px); align-self: center; }
+html.mobile .view-head h1 { font-size: 30px; }
+html.mobile .actions { padding: 6px 14px 12px !important; flex-wrap: wrap; gap: 8px; }
+
+/* ustawienia: zakładki jako przewijany pasek na górze */
+html.mobile .settings { grid-template-columns: minmax(0, 1fr); }
+html.mobile .settings-nav {
+  position: sticky; top: 0; z-index: 3; flex-direction: row; overflow-x: auto; gap: 4px;
+  padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--border); background: var(--bg);
+  scrollbar-width: none;
+}
+html.mobile .settings-nav::-webkit-scrollbar { display: none; }
+html.mobile .settings-nav h2 { display: none; }
+html.mobile .settings-nav .nav-item { flex: none; white-space: nowrap; width: auto; }
+html.mobile .setting { flex-direction: column; align-items: stretch !important; gap: 10px; }
+html.mobile .setting .ctl { justify-content: flex-start; flex-wrap: wrap; }
+html.mobile .setting .input, html.mobile .filter-input { width: 100% !important; max-width: none !important; }
+
+/* okna dialogowe od dołu ekranu */
+html.mobile .modal-bg { place-items: end center; }
+html.mobile .modal, html.mobile .modal.wide {
+  width: 100vw; max-height: 88dvh; border-radius: 20px 20px 0 0;
+  padding: 20px 16px calc(16px + var(--sab));
+}
+html.mobile .popover, html.mobile .menu { max-width: calc(100vw - 16px); }
+html.mobile .menu .menu-item, html.mobile .ctx-item { min-height: 44px; }
+html.mobile #toasts { bottom: calc(var(--player-h) + var(--tabbar-h) + var(--sab) + 12px) !important; left: 12px; right: 12px; transform: none; }
+html.mobile .toast { max-width: 100%; text-align: center; }
+
+/* ekran powitalny na cały ekran */
+html.mobile .ob-bg { padding: 0 !important; place-items: stretch; }
+html.mobile .ob-body { padding: 18px 18px 10px; min-height: 0; }
+html.mobile .ob-body h1 { font-size: 28px; }
+html.mobile .ob { width: 100vw !important; height: 100dvh !important; max-height: none !important; border-radius: 0 !important; padding-top: var(--sat); padding-bottom: var(--sab); }
+html.mobile .ob-steps { overflow-x: auto; scrollbar-width: none; }
+
+/* ---------- pełnoekranowy odtwarzacz ---------- */
+.m-np {
+  position: fixed; inset: 0; z-index: 940;
+  display: flex; flex-direction: column;
+  padding: calc(var(--sat) + 8px) 22px calc(var(--sab) + 18px);
+  background: var(--bg);
+  transform: translateY(100%); transition: transform 260ms cubic-bezier(.2, .8, .2, 1);
+  overflow: hidden;
+}
+.m-np::before {
+  content: ""; position: absolute; inset: -20%; z-index: -1;
+  background: var(--np-bg, none) center / cover; filter: blur(60px) saturate(1.4); opacity: .45;
+}
+html.m-np-open .m-np { transform: none; }
+.m-np-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.m-np-top .ctx { font-size: 12px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: .06em; text-align: center; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-np-art { flex: 1; min-height: 0; display: grid; place-items: center; padding: 14px 0; }
+.m-np-art .cover { width: min(100%, 52dvh); aspect-ratio: 1; height: auto; border-radius: 14px; box-shadow: 0 18px 50px rgb(0 0 0 / .5); }
+.m-np-art .cover img { object-fit: cover; }
+.m-np-meta { display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; }
+.m-np-meta .txt { flex: 1; min-width: 0; }
+.m-np-meta .t { font-size: 22px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-np-meta .a { font-size: 15px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.m-np-seek input { width: 100%; }
+.m-np-times { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.m-np-ctl { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 14px; }
+.m-np-ctl .icon-btn { width: 52px; height: 52px; }
+.m-np-ctl .icon-btn svg { width: 26px; height: 26px; }
+.m-np-ctl .icon-btn.on { color: var(--accent); }
+.m-np-ctl .big { width: 72px; height: 72px; border-radius: 99px; border: 0; background: var(--text); color: var(--bg); display: grid; place-items: center; }
+.m-np-ctl .big svg { width: 32px; height: 32px; }
+.m-np-ctl .big .loading-spin { width: 28px; height: 28px; }
+.m-np-extra { display: flex; justify-content: space-around; }
+.m-np-extra .icon-btn.on { color: var(--accent); }
+
+/* kolejka w odtwarzaczu */
+.m-q { position: absolute; inset: 0; z-index: 2; background: var(--bg); display: flex; flex-direction: column; padding: calc(var(--sat) + 8px) 0 var(--sab); transform: translateY(100%); transition: transform 220ms; }
+.m-np.q-open .m-q { transform: none; }
+.m-q-head { display: flex; align-items: center; gap: 8px; padding: 0 12px 8px; }
+.m-q-head h3 { flex: 1; margin: 0; font-size: 18px; }
+.m-q-list { flex: 1; overflow-y: auto; padding: 0 8px 16px; }
+.m-q-item { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 10px; }
+.m-q-item.cur { background: var(--accent-soft); }
+.m-q-item .cover { width: 46px; height: 46px; flex: none; }
+.m-q-item .txt { flex: 1; min-width: 0; }
+.m-q-item .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-q-item.cur .t { color: var(--accent); }
+.m-q-item .a { font-size: 13px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-q-sec { font-size: 12px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: .06em; padding: 14px 8px 6px; }
+
+/* import: zakładki 2×2 */
+html.mobile .import-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+html.mobile .import-tab { padding: 10px 12px; font-size: 13px; }
+
+/* otwarta klawiatura: bez paska odtwarzania i zakładek */
+html.mobile.m-kb #player, html.mobile.m-kb .m-tabbar { display: none !important; }
+
+/* korektor: 10 suwaków na szerokość ekranu */
+html.mobile .eq { gap: 2px; }
+html.mobile .eq .band { flex: 1; min-width: 0; }
+html.mobile .eq input[type="range"] { width: 100%; max-width: 22px; }
+html.mobile .group .setting > .eq, html.mobile .group .setting:has(.eq) { overflow-x: auto; }
+html.mobile .settings { min-height: 0; align-content: start; }
+html.mobile .settings-body { padding: 16px 14px 28px; align-self: start; }

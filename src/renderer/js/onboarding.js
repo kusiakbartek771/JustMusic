@@ -22,17 +22,20 @@ export function shouldOnboard() {
 
 export function openOnboarding() {
   let step = 0;
-  const chosenPlugins = new Set(RECOMMENDED.filter((id) => ['lyrics'].includes(id)));
+  const chosenPlugins = new Set(S.mobile ? [] : RECOMMENDED.filter((id) => ['lyrics'].includes(id)));
   let catalog = [];
-  storeCatalog().then((c) => { catalog = c.items || []; if (step === 5) draw(); }).catch(() => {});
+  storeCatalog().then((c) => { catalog = c.items || []; if (steps[step] === pluginsStep) draw(); }).catch(() => {});
 
   const root = h('div.ob-bg');
   const card = h('div.ob');
   root.append(card);
   document.getElementById('overlays').append(root);
 
-  const steps = [welcome, look, layout, engine, music, pluginsStep, system];
-  const titles = ['Witaj', 'Wygląd', 'Układ', 'Silnik', 'Muzyka', 'Pluginy', 'System'];
+  // na telefonie bez kroków typowo komputerowych (układ paneli, silnik yt-dlp, pluginy, system)
+  const all = [[welcome, 'Witaj'], [look, 'Wygląd'], [layout, 'Układ', 1], [engine, 'Silnik', 1], [music, 'Muzyka'], [pluginsStep, 'Pluginy', 1], [system, 'System', 1]]
+    .filter((x) => !(S.mobile && x[2]));
+  const steps = all.map((x) => x[0]);
+  const titles = all.map((x) => x[1]);
 
   function finish(skipped = false) {
     S.settings.onboarded = true;

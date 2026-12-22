@@ -1,0 +1,7 @@
+{
+  "appId": "app.justmusic.mobile",
+  "appName": "JustMusic",
+  "webDir": "www",
+  "android": { "allowMixedContent": true },
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}

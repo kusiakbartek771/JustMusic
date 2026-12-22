@@ -71,6 +71,7 @@ export async function initState() {
   S.data = merge(DEFAULT_DATA, r.data);
   S.paths = r.paths;
   S.platform = r.platform;
+  S.mobile = r.platform === 'android'; // wersja na telefon (mobile/): bez funkcji typowo komputerowych
   S.version = r.version;
   S.config = r.config || {};
   S.sys = r.sys || {};
