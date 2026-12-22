@@ -11,6 +11,9 @@ import { flush } from './state.js';
 import { langPicker } from './langpicker.js';
 import { updatesPanel } from './updates.js';
 import { addFolder, removeFolder, rescan } from './library.js';
+import { modal } from './ui.js';
+import * as sync from './sync.js';
+import { on } from './state.js';
 
 // Wiersz ffmpeg: status + pobieranie jednym kliknięciem
 export function ffmpegRow(st, onDone) {
@@ -42,6 +45,7 @@ export function ffmpegRow(st, onDone) {
 }
 
 const TABS = [
+  ['account', 'user', 'Profil'],
   ['appearance', 'palette', 'Motyw i kolory'],
   ['style', 'brush', 'Styl'],
   ['layout', 'layout', 'Układ paneli'],
@@ -106,7 +110,102 @@ registerView('settings', (root, tab) => {
   return fn(body);
 });
 
+// ---------- profil (synchronizacja) ----------
+function authDialog(mode) {
+  const name = h('input.input', { type: 'text', placeholder: 'Nazwa profilu', autocomplete: 'username', maxLength: 24 });
+  const pass = h('input.input', { type: 'password', placeholder: 'Hasło (min. 8 znaków)', autocomplete: mode === 'register' ? 'new-password' : 'current-password' });
+  const pass2 = mode === 'register' ? h('input.input', { type: 'password', placeholder: 'Powtórz hasło', autocomplete: 'new-password' }) : null;
+  const err = h('p', { style: { color: 'var(--danger)', minHeight: '1.2em', margin: '6px 0 0' } });
+  const go = async () => {
+    err.textContent = '';
+    if (pass2 && pass.value !== pass2.value) { err.textContent = 'Hasła się różnią'; return; }
+    okBtn.disabled = true;
+    okBtn.textContent = mode === 'register' ? 'Zakładanie…' : 'Logowanie…';
+    try {
+      const { remote } = await sync.signIn(mode, name.value, pass.value);
+      m.close();
+      let how = 'merge';
+      if (remote && sync.hasLocalData()) {
+        how = await new Promise((resolve) => {
+          const c = modal([
+            h('h3', { text: 'Na profilu są już dane' }),
+            h('p', { text: 'Ten profil ma playlisty i ustawienia z innego urządzenia. Co zrobić z tym, co jest na tym urządzeniu?' }),
+            h('div.modal-actions', null,
+              btn('Użyj danych z profilu', { onClick: () => { c.close(); resolve('remote'); } }),
+              btn('Połącz (nic nie znika)', { primary: true, onClick: () => { c.close(); resolve('merge'); } })),
+          ], { onClose: () => resolve('merge') });
+        });
+      } else if (remote) how = 'remote';
+      await sync.firstSync(remote, how);
+      toast(mode === 'register' ? 'Profil założony – synchronizacja włączona' : 'Zalogowano – synchronizacja włączona');
+      refresh();
+    } catch (e) {
+      err.textContent = e.message;
+      okBtn.disabled = false;
+      okBtn.textContent = mode === 'register' ? 'Załóż profil' : 'Zaloguj się';
+    }
+  };
+  for (const i of [name, pass, pass2]) i?.addEventListener('keydown', (e) => e.key === 'Enter' && go());
+  const okBtn = btn(mode === 'register' ? 'Załóż profil' : 'Zaloguj się', { primary: true, onClick: go });
+  const m = modal([
+    h('h3', { html: `${icon('user')} ${mode === 'register' ? 'Nowy profil JustMusic' : 'Zaloguj się do profilu'}` }),
+    h('p', { text: mode === 'register'
+      ? 'Wymyśl nazwę i hasło. Na innych urządzeniach zalogujesz się tymi samymi danymi. Nie potrzeba e-maila – dlatego zapamiętaj hasło, nie da się go przypomnieć.'
+      : 'Podaj nazwę i hasło profilu założonego na innym urządzeniu.' }),
+    h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } }, name, pass, pass2),
+    err,
+    h('div.modal-actions', null, btn('Anuluj', { cls: 'ghost', onClick: () => m.close() }), okBtn),
+  ]);
+}
+
+function syncStatus() {
+  const el = h('span');
+  const draw = () => {
+    const st = sync.SYNC;
+    el.innerHTML = st.state === 'syncing' ? '<span class="status-dot"></span>Synchronizuję…'
+      : st.state === 'error' ? `<span class="status-dot"></span>${esc(st.error || 'Błąd synchronizacji')}`
+      : st.at ? `<span class="status-dot ok"></span>Zsynchronizowano ${new Date(st.at).toLocaleTimeString().slice(0, 5)}` : '<span class="status-dot ok"></span>Gotowe';
+  };
+  draw();
+  const off = on('sync', () => (el.isConnected ? draw() : off()));
+  return el;
+}
+
 const SECTIONS = {
+  account(body) {
+    body.append(h('h2', { text: 'Profil' }), h('p', { text: 'Nieobowiązkowy. Z profilem ustawienia, playlisty, polubione, zakładki i historia są takie same na komputerze i telefonie.' }));
+    if (!sync.available()) {
+      body.append(group(null, row('Synchronizacja niedostępna', 'Ta wersja JustMusic nie ma ustawionego serwera profili.')));
+      return;
+    }
+    const a = sync.account();
+    if (!a) {
+      body.append(group('Synchronizacja',
+        row('Załóż profil', 'Wystarczy nazwa i hasło – bez e-maila i bez reklam.', btn('Załóż profil', { primary: true, cls: 'sm', icon: 'plus', onClick: () => authDialog('register') })),
+        row('Masz już profil?', 'Zaloguj się, żeby pobrać ustawienia i bibliotekę z innego urządzenia.', btn('Zaloguj się', { cls: 'sm', icon: 'user', onClick: () => authDialog('login') })),
+      ));
+      body.append(group('Co się synchronizuje',
+        row('Tak', 'Wygląd i ustawienia, playlisty, polubione, zakładki, historia słuchania, podsumowanie roku, dopasowania Spotify → YouTube.'),
+        row('Nie', 'Foldery i pliki z dysku, pobrane utwory, klucze Spotify, dane pluginów i ustawienia systemowe – zostają na tym urządzeniu.'),
+      ));
+      return;
+    }
+    const devices = h('div', { html: '<span class="muted">Wczytywanie…</span>' });
+    sync.profileInfo().then((r) => {
+      const list = (r.devices || []).map((d) => `${esc(d.device || 'urządzenie')} · ${new Date(d.seen).toLocaleDateString()}`);
+      devices.innerHTML = list.length ? list.join('<br>') : '—';
+    }).catch((e) => { devices.textContent = e.message; });
+    body.append(group('Synchronizacja',
+      row(`Zalogowano jako ${a.name}`, null, syncStatus(), btn('Synchronizuj teraz', { cls: 'sm', icon: 'refresh', onClick: () => sync.syncNow() })),
+      row('Urządzenia', null, devices),
+      row('Wyloguj', 'Dane na tym urządzeniu zostają, ale przestają się synchronizować.', btn('Wyloguj', { cls: 'sm', onClick: async () => { await sync.signOut(); toast('Wylogowano'); refresh(); } })),
+      row('Usuń profil', 'Usuwa profil i jego kopię z serwera. Dane na urządzeniach zostają.', btn('Usuń profil', { cls: 'sm danger', onClick: async () => {
+        if (!(await confirmDialog({ title: 'Usunąć profil?', text: `Profil „${a.name}” i jego dane na serwerze znikną. Na urządzeniach nic się nie zmieni.`, ok: 'Usuń', danger: true }))) return;
+        try { await sync.deleteAccount(); toast('Usunięto profil'); refresh(); } catch (e) { toast(e.message, { error: true }); }
+      } })),
+    ));
+  },
+
   // ---------------- motyw ----------------
   appearance(body) {
     const T = S.settings.theme;

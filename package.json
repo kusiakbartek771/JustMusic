@@ -119,6 +119,7 @@
   "desktopName": "justmusic.desktop",
   "justmusic": {
     "repo": "kusiakbartek771/JustMusic",
+    "syncUrl": "",
     "feedbackEmail": "",
     "feedbackUrl": "https://github.com/kusiakbartek771/JustMusic/issues/new",
     "pluginCatalogUrl": "https://raw.githubusercontent.com/kusiakbartek771/JustMusic/main/store/catalog.json"

@@ -102,8 +102,8 @@ function debounced(name, getter, ms = 400) {
   clearTimeout(timers[name]);
   timers[name] = setTimeout(() => window.jm.save(name, getter()).catch(console.error), ms);
 }
-export function saveData() { debounced('data', () => S.data); }
-export function saveSettings() { debounced('settings', () => S.settings, 250); }
+export function saveData() { debounced('data', () => S.data); emit('dirty', 'data'); }
+export function saveSettings() { debounced('settings', () => S.settings, 250); emit('dirty', 'settings'); }
 export function flush() {
   for (const k of Object.keys(timers)) clearTimeout(timers[k]);
   window.jm.save('data', S.data);

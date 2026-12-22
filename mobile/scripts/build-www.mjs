@@ -17,6 +17,7 @@ try { cfg = JSON.parse(fs.readFileSync(path.join(app, 'src/main/build-config.jso
 const BUILD = {
   repo: pkg.justmusic?.repo || '',
   feedbackUrl: pkg.justmusic?.feedbackUrl || '',
+  syncUrl: pkg.justmusic?.syncUrl || '',
   feedbackWebhook: process.env.JM_FEEDBACK_WEBHOOK || cfg.feedbackWebhook || '',
 };
 

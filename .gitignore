@@ -12,3 +12,5 @@ mobile/android/build/
 mobile/android/app/build/
 *.jks
 *.keystore
+server/sync/node_modules/
+server/sync/.wrangler/

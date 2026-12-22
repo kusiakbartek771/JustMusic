@@ -187,7 +187,7 @@ window.jm = {
       settings: parse(r.settings), data: parse(r.data), lastCrash: null,
       paths: { music: i.musicDir, userData: '', plugins: '' },
       version: i.version, platform: 'android', packaged: true,
-      config: { repo: BUILD.repo, feedbackUrl: BUILD.feedbackUrl, feedbackEmail: '', pluginCatalogUrl: '', feedbackDirect: !!BUILD.feedbackWebhook },
+      config: { repo: BUILD.repo, syncUrl: BUILD.syncUrl, feedbackUrl: BUILD.feedbackUrl, feedbackEmail: '', pluginCatalogUrl: '', feedbackDirect: !!BUILD.feedbackWebhook },
       sys: { os: `Android ${i.release} (${i.model})`, electron: '', chrome: (navigator.userAgent.match(/Chrome\/([\d.]+)/) || [])[1] || '', desktop: '', session: '' },
     };
   },

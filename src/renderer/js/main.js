@@ -22,6 +22,7 @@ import './views.js';
 import './settings.js';
 import './wrapped.js';
 import { seedFromHistory } from './stats.js';
+import { setupSync } from './sync.js';
 
 async function boot() {
   await initState();
@@ -60,6 +61,7 @@ async function boot() {
   if (S.settings.library.scanOnStart && S.settings.library.folders.length) rescan(false);
   verifyDownloads();
   loadPlugins();
+  setupSync(); // profil JustMusic (jeśli zalogowano)
 
   // Ostatnia linia obrony przed zgubieniem danych
   window.addEventListener('beforeunload', () => flush());
