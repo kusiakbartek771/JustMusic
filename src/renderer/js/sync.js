@@ -277,7 +277,34 @@ function startLoop() {
 
 export function setupSync() {
   on('dirty', schedulePush);
+  setupPresence();
   startLoop();
   if (!acct) { setState('off'); return; }
   syncNow();
+}
+
+// ---------- JustTalk: znajomi widzą, czego słuchasz ----------
+// Po zalogowaniu do Konta Just aplikacja wysyła swoją aktywność (tylko tytuł i wykonawcę grającego utworu).
+let presTimer = null;
+let lastPres = '';
+async function sendPresence(force = false) {
+  if (!acct || S.settings?.talk?.share === false) return;
+  const player = await import('./player.js');
+  const t = player.P.current;
+  const activity = t && player.P.playing ? { type: 'music', title: t.title || '', artist: t.artist || '' } : null;
+  const sig = JSON.stringify(activity);
+  if (!force && sig === lastPres) return;
+  lastPres = sig;
+  try { await api('PUT', '/v1/presence', { app: 'JustMusic', activity }); } catch {}
+}
+export async function clearPresence() {
+  lastPres = 'null';
+  try { await api('PUT', '/v1/presence', { app: 'JustMusic', activity: null }); } catch {}
+}
+export function setupPresence() {
+  const later = () => { clearTimeout(presTimer); presTimer = setTimeout(() => sendPresence(), 2500); };
+  on('track', later);
+  on('state', later);
+  // co minutę odświeżenie, żeby znajomi nie widzieli starej piosenki po zamknięciu aplikacji
+  setInterval(() => { if (lastPres !== 'null') sendPresence(true); }, 60_000);
 }

@@ -8,6 +8,9 @@
 //   DELETE /v1/account                           usuwa profil i wszystkie dane
 // `key` to PBKDF2(hasło) policzone w aplikacji – serwer nigdy nie widzi hasła.
 
+import { talk, connectWs, Hub } from './talk.js';
+export { Hub };
+
 const MAX_BODY = 1_500_000; // znaków JSON danych jednego profilu
 const TOKEN_DAYS = 365;
 const NAME_RE = /^[\p{L}\p{N}_.-]{3,24}$/u;
@@ -86,7 +89,15 @@ async function handle(req, env) {
   const ip = req.headers.get('CF-Connecting-IP') || 'local';
 
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-  if (p === '/' || p === '/v1') return json({ ok: true, service: 'JustMusic sync', version: 1 });
+  if (p === '/' || p === '/v1') return json({ ok: true, service: 'Konto Just (JustMusic, JustTalk)', version: 2 });
+
+  // WebSocket JustTalk: token w adresie (przeglądarki nie wysyłają nagłówków przy WebSocket)
+  if (p === '/v1/ws') {
+    const t = url.searchParams.get('token') || '';
+    const who = await auth(new Request(req.url, { headers: { Authorization: 'Bearer ' + t } }), db);
+    if (!who) return fail(401, 'Zaloguj się ponownie');
+    return connectWs(req, env, who.user);
+  }
 
   if (p === '/v1/register' && req.method === 'POST') {
     const b = await body(req);
@@ -159,11 +170,17 @@ async function handle(req, env) {
     return json({ rev: curRev + 1, at: now });
   }
 
+  const t = await talk(req, env, me.user, url, { json, fail, body, limited });
+  if (t) return t;
+
   if (p === '/v1/account' && req.method === 'DELETE') {
     await db.batch([
       db.prepare('DELETE FROM data WHERE user = ?').bind(me.user),
       db.prepare('DELETE FROM tokens WHERE user = ?').bind(me.user),
       db.prepare('DELETE FROM users WHERE id = ?').bind(me.user),
+      db.prepare('DELETE FROM friends WHERE a = ?1 OR b = ?1').bind(me.user),
+      db.prepare('DELETE FROM presence WHERE user = ?').bind(me.user),
+      db.prepare('DELETE FROM reads WHERE user = ?1 OR peer = ?1').bind(me.user),
     ]);
     return json({ ok: true });
   }

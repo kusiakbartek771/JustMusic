@@ -45,7 +45,7 @@ export function ffmpegRow(st, onDone) {
 }
 
 const TABS = [
-  ['account', 'user', 'Profil'],
+  ['account', 'user', 'Konto Just'],
   ['appearance', 'palette', 'Motyw i kolory'],
   ['style', 'brush', 'Styl'],
   ['layout', 'layout', 'Układ paneli'],
@@ -173,7 +173,7 @@ function syncStatus() {
 
 const SECTIONS = {
   account(body) {
-    body.append(h('h2', { text: 'Profil' }), h('p', { text: 'Nieobowiązkowy. Z profilem ustawienia, playlisty, polubione, zakładki i historia są takie same na komputerze i telefonie.' }));
+    body.append(h('h2', { text: 'Konto Just' }), h('p', { text: 'Nieobowiązkowe. Jedno konto do JustMusic, JustTalk i JustMinecraft: ustawienia, playlisty, polubione, zakładki i historia są takie same na komputerze i telefonie, a w JustTalk możesz pisać ze znajomymi.' }));
     if (!sync.available()) {
       body.append(group(null, row('Synchronizacja niedostępna', 'Ta wersja JustMusic nie ma ustawionego serwera profili.')));
       return;
@@ -198,6 +198,7 @@ const SECTIONS = {
     body.append(group('Synchronizacja',
       row(`Zalogowano jako ${a.name}`, null, syncStatus(), btn('Synchronizuj teraz', { cls: 'sm', icon: 'refresh', onClick: () => sync.syncNow() })),
       row('Urządzenia', null, devices),
+      toggleRow('Pokazuj znajomym, czego słuchasz', 'W JustTalk znajomi zobaczą tytuł i wykonawcę grającego utworu.', S.settings.talk, 'share', () => { if (!S.settings.talk.share) sync.clearPresence(); }),
       row('Wyloguj', 'Dane na tym urządzeniu zostają, ale przestają się synchronizować.', btn('Wyloguj', { cls: 'sm', onClick: async () => { await sync.signOut(); toast('Wylogowano'); refresh(); } })),
       row('Usuń profil', 'Usuwa profil i jego kopię z serwera. Dane na urządzeniach zostają.', btn('Usuń profil', { cls: 'sm danger', onClick: async () => {
         if (!(await confirmDialog({ title: 'Usunąć profil?', text: `Profil „${a.name}” i jego dane na serwerze znikną. Na urządzeniach nic się nie zmieni.`, ok: 'Usuń', danger: true }))) return;

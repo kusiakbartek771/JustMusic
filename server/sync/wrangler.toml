@@ -6,3 +6,12 @@ compatibility_date = "2026-12-01"
 binding = "DB"
 database_name = "justmusic-sync"
 database_id = "471c7c76-7111-48c2-8cc2-7519cd20e02d"
+
+# JustTalk: połączenia na żywo (WebSocket) – jeden obiekt na użytkownika
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]

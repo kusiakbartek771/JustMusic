@@ -27,3 +27,35 @@ CREATE TABLE IF NOT EXISTS attempts (
   n INTEGER NOT NULL,
   until INTEGER NOT NULL
 );
+
+-- ---------- JustTalk: znajomi, wiadomości prywatne, statusy ----------
+CREATE TABLE IF NOT EXISTS friends (
+  a TEXT NOT NULL,              -- para zawsze w kolejności a < b
+  b TEXT NOT NULL,
+  status TEXT NOT NULL,         -- pending | accepted
+  requester TEXT NOT NULL,
+  created INTEGER NOT NULL,
+  PRIMARY KEY (a, b)
+);
+CREATE INDEX IF NOT EXISTS friends_b ON friends(b);
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  conv TEXT NOT NULL,           -- „a|b”
+  sender TEXT NOT NULL,
+  text TEXT NOT NULL,
+  at INTEGER NOT NULL,
+  deleted INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS messages_conv ON messages(conv, id);
+CREATE TABLE IF NOT EXISTS reads (
+  user TEXT NOT NULL,
+  peer TEXT NOT NULL,
+  last INTEGER NOT NULL,
+  PRIMARY KEY (user, peer)
+);
+CREATE TABLE IF NOT EXISTS presence (
+  user TEXT PRIMARY KEY,
+  status TEXT NOT NULL,         -- online | idle | dnd | invisible
+  activity TEXT,                -- JSON: { app, type, title, artist, game, version, at }
+  seen INTEGER NOT NULL
+);

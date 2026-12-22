@@ -25,6 +25,7 @@ export const DEFAULT_SETTINGS = {
   plugins: { enabled: {}, data: {}, catalogUrl: '' },
   system: { tray: true, closeToTray: false, taskbarProgress: true, desktopEntry: true },
   updates: { autoCheck: true, autoInstall: true },
+  talk: { share: true },     // JustTalk: znajomi widzą, czego słuchasz (Konto Just)
   stats: { enabled: true },  // statystyki słuchania do podsumowania roku (tylko lokalnie)
   onboarded: false,
   lang: null,        // null = przy pierwszym uruchomieniu język systemu
