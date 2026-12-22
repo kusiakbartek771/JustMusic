@@ -1,7 +1,7 @@
 // Globalny stan aplikacji + zapisywanie + prosta szyna zdarzeń.
 
 export const DEFAULT_SETTINGS = {
-  theme: { preset: 'midnight', vars: null, custom: {}, dynamicAccent: false, ambient: true },
+  theme: { preset: 'midnight', vars: null, custom: {}, dynamicAccent: false, ambient: true, holiday: 'decor', decorations: true },
   style: {
     radius: 12, font: 'system', fontScale: 100, density: 'comfortable', glass: false, animations: true,
     cover: 'rounded', panels: 'cards', customCSS: '',

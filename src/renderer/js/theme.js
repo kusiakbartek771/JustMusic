@@ -1,4 +1,5 @@
 // Motywy, style i układ paneli – wszystko sterowane zmiennymi CSS i atrybutami.
+import { HOLIDAYS, currentHoliday, setDecorations } from './holidays.js';
 import { S, on, saveSettings, emit } from './state.js';
 
 export const VAR_KEYS = [
@@ -19,6 +20,19 @@ export const PRESETS = {
   rose: { name: 'Rosé', bg: '#f8eeee', surface: '#fffafa', 'surface-2': '#f6e8e7', elevated: '#ffffff', text: '#2b1d1f', 'text-dim': '#8a6f73', accent: '#e0457b', 'accent-text': '#ffffff', border: '#ecdad8' },
   sand: { name: 'Sand', bg: '#f3efe6', surface: '#fbf8f1', 'surface-2': '#efe9dc', elevated: '#ffffff', text: '#2a261e', 'text-dim': '#7c7465', accent: '#c2410c', 'accent-text': '#ffffff', border: '#e3dccb' },
 };
+// motywy świąteczne (holidays.js): klucz „holiday-<święto>”
+for (const [k, hd] of Object.entries(HOLIDAYS)) PRESETS['holiday-' + k] = { name: `${hd.emoji} ${hd.name}`, holiday: k, ...hd.palette };
+
+/** Święto, którego wygląd jest teraz używany: wybrany motyw świąteczny albo trwające święto (tryb auto) */
+export function activeHoliday() {
+  const t = S.settings.theme;
+  const chosen = PRESETS[t.preset]?.holiday;
+  if (chosen) return { key: chosen, palette: false };
+  const mode = t.holiday || 'decor';
+  if (mode === 'off') return null;
+  const now = currentHoliday();
+  return now ? { key: now, palette: mode === 'auto' } : null;
+}
 
 export const ACCENTS = ['#7c5cff', '#5b8cff', '#38bdf8', '#14b8a6', '#4ade80', '#a3e635', '#facc15', '#ff9f43', '#ff7a45', '#ff3d5e', '#ff4fd8', '#c084fc'];
 
@@ -36,9 +50,13 @@ let dynamicAccent = null;
 
 export function themeVars() {
   const t = S.settings.theme;
+  const hol = activeHoliday();
+  // tryb „automatycznie”: w święta motyw świąteczny (bez własnych kolorów – wracają po świętach)
+  if (hol?.palette) { const v = { ...PRESETS['holiday-' + hol.key] }; delete v.name; delete v.holiday; return v; }
   const base = PRESETS[t.preset] || PRESETS.midnight;
   const vars = { ...base, ...(t.custom || {}) };
   delete vars.name;
+  delete vars.holiday;
   return vars;
 }
 
@@ -61,6 +79,7 @@ export function applyTheme() {
   root.style.colorScheme = light ? 'light' : 'dark';
   root.dataset.ambient = S.settings.theme.ambient ? 'on' : 'off';
   S.settings.theme.vars = { bg: vars.bg };
+  setDecorations(S.settings.theme.decorations === false ? null : activeHoliday()?.key);
 }
 
 export function applyStyle() {
@@ -232,3 +251,6 @@ export function setupResizers() {
 }
 
 on('settings', applyAll);
+
+// aplikacja otwarta przez północ: święto mogło się zacząć albo skończyć
+setInterval(() => { if (S.settings) applyTheme(); }, 3600e3);

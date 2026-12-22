@@ -1044,3 +1044,9 @@ kbd.k { font-family: inherit; font-size: 12px; background: var(--surface-2); bor
 .qr-status { text-align: center; font-weight: 600; margin-bottom: 6px; }
 .ob-login { text-align: center; margin: 14px 0 0; color: var(--text-dim); }
 .ob-login .link { font-weight: 700; color: var(--accent); }
+
+/* dekoracje świąteczne (holidays.js) */
+.holiday-layer { position: fixed; inset: 0; z-index: 900; pointer-events: none; overflow: hidden; }
+.holiday-layer span { position: absolute; top: -40px; user-select: none; text-shadow: 0 0 6px rgb(0 0 0 / .25); animation-name: holiday-fall, holiday-sway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite; animation-direction: normal, alternate; }
+@keyframes holiday-fall { to { transform: translateY(calc(100vh + 80px)); } }
+@keyframes holiday-sway { from { margin-left: -18px; } to { margin-left: 18px; } }

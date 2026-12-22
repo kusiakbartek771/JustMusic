@@ -214,8 +214,9 @@ const SECTIONS = {
 
     const grid = h('div.theme-grid');
     const pluginGrid = h('div.theme-grid');
+    const holidayGrid = h('div.theme-grid');
     for (const [k, p] of Object.entries(PRESETS)) {
-      const target = p.plugin ? pluginGrid : grid;
+      const target = p.holiday ? holidayGrid : p.plugin ? pluginGrid : grid;
       const card = h('div.theme-card' + (T.preset === k ? '.on' : ''), { on: { click: () => { T.preset = k; T.custom = {}; changed()(); refresh(); } } });
       card.append(h('div.prev', { style: { background: p.bg } },
         h('i', { style: { background: p.surface } }),
@@ -228,6 +229,11 @@ const SECTIONS = {
       target.append(card);
     }
     body.append(group('Gotowe motywy', grid));
+    body.append(group('Święta',
+      selectRow('Świąteczny wygląd', 'W Boże Narodzenie, Sylwestra, Walentynki, Wielkanoc i Halloween. „Automatycznie” na czas święta zmienia też motyw, a potem wraca do Twojego.', T, 'holiday',
+        [['decor', 'Tylko dekoracje w święta'], ['auto', 'Motyw i dekoracje automatycznie'], ['off', 'Wyłączony']], applyTheme),
+      toggleRow('Dekoracje', 'Delikatnie spadający śnieg, serduszka, kwiatki albo nietoperze – nie przeszkadzają w klikaniu.', T, 'decorations', applyTheme),
+      h('div.setting.col', null, h('div.lbl', { html: '<b>Motywy świąteczne</b><small>Możesz też wybrać któryś na stałe.</small>' }), holidayGrid)));
     if (pluginGrid.children.length) body.append(group('Motywy z pluginów', pluginGrid));
     else body.append(h('div.banner', { html: `${icon('palette')}<div class="grow"><b>Chcesz więcej motywów?</b><br><span class="muted">Plugin EvenMoreColors dodaje 24 motywy i generator kolorów.</span></div>` }, btn('Sklep z pluginami', { cls: 'sm', onClick: () => navigate('settings', 'plugins') })));
 

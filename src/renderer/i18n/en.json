@@ -1618,5 +1618,20 @@
  "Nazwa: 3–24 znaki – litery, cyfry, _ . -": "Name: 3–24 characters – letters, digits, _ . -",
  "Masz już profil JustMusic? ": "Already have a JustMusic profile? ",
  " – ustawienia i biblioteka przyjdą same.": " – your settings and library will come over automatically.",
- "Na telefonie dostępne są pluginy, które działają bez komputera. Zainstalowane możesz w każdej chwili wyłączyć lub usunąć.": "On the phone you get the plugins that work without a computer. You can turn installed ones off or remove them at any time."
+ "Na telefonie dostępne są pluginy, które działają bez komputera. Zainstalowane możesz w każdej chwili wyłączyć lub usunąć.": "On the phone you get the plugins that work without a computer. You can turn installed ones off or remove them at any time.",
+ "Święta": "Holidays",
+ "Świąteczny wygląd": "Holiday look",
+ "W Boże Narodzenie, Sylwestra, Walentynki, Wielkanoc i Halloween. „Automatycznie” na czas święta zmienia też motyw, a potem wraca do Twojego.": "At Christmas, New Year's Eve, Valentine's Day, Easter and Halloween. “Automatic” also switches the theme for the holiday and then goes back to yours.",
+ "Tylko dekoracje w święta": "Only decorations on holidays",
+ "Motyw i dekoracje automatycznie": "Theme and decorations automatically",
+ "Wyłączony": "Off",
+ "Dekoracje": "Decorations",
+ "Delikatnie spadający śnieg, serduszka, kwiatki albo nietoperze – nie przeszkadzają w klikaniu.": "Gently falling snow, hearts, flowers or bats – they don't get in the way of clicking.",
+ "Motywy świąteczne": "Holiday themes",
+ "Możesz też wybrać któryś na stałe.": "You can also pick one permanently.",
+ "🎄 Boże Narodzenie": "🎄 Christmas",
+ "🎆 Sylwester": "🎆 New Year's Eve",
+ "💘 Walentynki": "💘 Valentine's Day",
+ "🐣 Wielkanoc": "🐣 Easter",
+ "🎃 Halloween": "🎃 Halloween"
 }
