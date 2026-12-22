@@ -1,4 +1,4 @@
-# Buduje JustMusic na Windows, Linux i macOS i publikuje pliki w GitHub Releases.
+# Buduje JustMusic na Windows i Linux i publikuje pliki w GitHub Releases (Android: android.yml).
 # Uruchamiane po wypchnięciu tagu wersji, np.:  git tag v1.1.0 && git push origin v1.1.0
 name: Release
 
@@ -26,7 +26,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # bez macOS – nikt z użytkowników nie ma Maca, a GitHub często nie przydziela maszyny Mac
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
