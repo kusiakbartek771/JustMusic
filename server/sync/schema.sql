@@ -119,3 +119,49 @@ CREATE TABLE IF NOT EXISTS profiles (
   emoji TEXT,                   -- emoji zamiast inicjałów
   bio TEXT                      -- opis / własny status
 );
+
+-- JustTalk 1.3: własne role, uprawnienia i personalizacja serwerów
+CREATE TABLE IF NOT EXISTS server_meta (
+  sid TEXT PRIMARY KEY,
+  description TEXT,
+  banner TEXT,                         -- klucz gradientu albo kolor #rrggbb
+  everyone INTEGER                     -- uprawnienia roli @wszyscy (NULL = domyślne)
+);
+CREATE TABLE IF NOT EXISTS roles (
+  id TEXT PRIMARY KEY,
+  sid TEXT NOT NULL,
+  name TEXT NOT NULL,
+  color TEXT,
+  perms INTEGER NOT NULL DEFAULT 0,
+  pos INTEGER NOT NULL DEFAULT 1,      -- wyżej = ważniejsza
+  hoist INTEGER NOT NULL DEFAULT 0,    -- osobna grupa na liście członków
+  mention INTEGER NOT NULL DEFAULT 0,  -- każdy może wspomnieć @rola
+  icon TEXT,
+  created INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS roles_sid ON roles (sid);
+CREATE TABLE IF NOT EXISTS member_roles (
+  sid TEXT NOT NULL,
+  user TEXT NOT NULL,
+  rid TEXT NOT NULL,
+  PRIMARY KEY (sid, user, rid)
+);
+CREATE TABLE IF NOT EXISTS member_meta (
+  sid TEXT NOT NULL,
+  user TEXT NOT NULL,
+  nick TEXT,
+  PRIMARY KEY (sid, user)
+);
+CREATE TABLE IF NOT EXISTS channel_meta (
+  cid TEXT PRIMARY KEY,
+  emoji TEXT,
+  category TEXT,
+  slow INTEGER NOT NULL DEFAULT 0      -- tryb powolny: sekundy między wiadomościami
+);
+CREATE TABLE IF NOT EXISTS channel_perms (
+  cid TEXT NOT NULL,
+  target TEXT NOT NULL,                -- id roli albo 'everyone'
+  allow INTEGER NOT NULL DEFAULT 0,
+  deny INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (cid, target)
+);

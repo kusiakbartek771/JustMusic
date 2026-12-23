@@ -29,7 +29,7 @@ try {
   await sleep(400);
   ok(s === 200 && evB.some((e) => e.type === 'channel_message' && e.message.text === 'Cześć serwer!'), 'wiadomość na kanale dochodzi na żywo');
   [s, r] = await call('GET', '/v1/servers', null, tb);
-  ok(r.servers[0].channels.find((c) => c.id === text).unread === 1 && !r.servers[0].invite, 'nieprzeczytane na kanale, zwykły członek nie widzi kodu');
+  ok(r.servers[0].channels.find((c) => c.id === text).unread === 1 && r.servers[0].invite, 'nieprzeczytane na kanale, członek ma kod (domyślne prawo zapraszania)');
   [s] = await call('POST', `/v1/servers/${sid}/channels`, { name: 'Zrzuty Ekranu!', kind: 'text' }, tb);
   ok(s === 403, 'zwykły członek nie doda kanału');
   [s] = await call('PATCH', `/v1/servers/${sid}/members/${Bn}`, { role: 'admin' }, ta);
