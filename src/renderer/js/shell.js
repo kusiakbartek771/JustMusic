@@ -234,6 +234,7 @@ export function renderSidebar() {
           { label: 'Duplikuj', icon: 'copy', onClick: () => duplicatePlaylist(p.id) },
           { label: findBookmark('playlist', p.id) ? 'Usuń z zakładek' : 'Dodaj do zakładek', icon: 'bookmark', onClick: () => toggleBookmark('playlist', p.id) },
           { label: 'Pobierz wszystko', icon: 'download', onClick: () => downloadTracks(tracksOf(p.trackIds)) },
+          { label: 'Udostępnij kodem', icon: 'link', onClick: () => import('./share.js').then((m) => m.sharePlaylist(p)) },
           { label: 'Eksportuj (M3U)', icon: 'upload', onClick: () => exportPlaylist(p.name, tracksOf(p.trackIds)) },
           { sep: true },
           { label: 'Usuń playlistę', icon: 'trash', danger: true, onClick: () => deletePlaylist(p.id) },

@@ -587,6 +587,7 @@ registerView('playlist', (root, id) => {
     })) },
     { label: 'Duplikuj', icon: 'copy', onClick: () => duplicatePlaylist(pl.id) },
     { label: 'Dodaj wszystko do innej playlisty', icon: 'listPlus', submenu: playlistSubmenu(tracks()) },
+    { label: 'Udostępnij kodem', icon: 'link', onClick: () => import('./share.js').then((m) => m.sharePlaylist(pl)) },
     { label: 'Eksportuj (M3U)', icon: 'upload', onClick: () => exportPlaylist(pl.name, tracks()) },
     { label: 'Znajdź duplikaty', icon: 'copy', onClick: () => import('./dupes.js').then((m) => m.playlistDupes(pl, refresh)) },
     { sep: true },
@@ -597,6 +598,7 @@ registerView('playlist', (root, id) => {
     fab(() => playAll(tracks(), { type: 'playlist', id: pl.id, name: pl.name })),
     btn('Losowo', { icon: 'shuffle', onClick: () => playAll(tracks(), { type: 'playlist', id: pl.id }, true) }),
     btn('Pobierz', { icon: 'download', onClick: () => downloadTracks(tracks()) }),
+    btn('Udostępnij', { icon: 'link', title: 'Wyślij komuś playlistę krótkim kodem', onClick: () => import('./share.js').then((m) => m.sharePlaylist(pl)) }),
     bmBtn, moreBtn, h('div.grow'), filterInput));
   const tl = TrackList({
     tracks: list, playlistId: pl.id, context: { type: 'playlist', id: pl.id, name: pl.name },
@@ -774,12 +776,12 @@ registerView('downloads', (root) => {
 // ======================= IMPORT =======================
 registerView('import', (root, param) => {
   const url = param?.url?.trim();
-  const tab = param?.tab || (url ? (/spotify/.test(url) ? 'spotify' : 'youtube') : 'youtube');
+  const tab = param?.tab || (url ? (/spotify/.test(url) ? 'spotify' : 'youtube') : param?.code ? 'code' : 'youtube');
   const pad = h('div.view-pad');
   root.append(pad);
-  pad.append(h('h1.page-title', { text: 'Import' }), h('p.page-sub', { text: 'Przenieś swoją muzykę z YouTube, YouTube Music, Spotify albo z pliku M3U lub CSV.' }));
+  pad.append(h('h1.page-title', { text: 'Import' }), h('p.page-sub', { text: 'Przenieś swoją muzykę z YouTube, YouTube Music, Spotify, z pliku M3U lub CSV albo z kodu od znajomego.' }));
   const tabs = h('div.import-tabs');
-  for (const [k, ic, label] of [['youtube', 'video', 'YouTube / YT Music'], ['spotify', 'link', 'Spotify'], ['m3u', 'file', 'Plik M3U'], ['csv', 'listMusic', 'Plik CSV / TXT']]) {
+  for (const [k, ic, label] of [['youtube', 'video', 'YouTube / YT Music'], ['spotify', 'link', 'Spotify'], ['m3u', 'file', 'Plik M3U'], ['csv', 'listMusic', 'Plik CSV / TXT'], ['code', 'link', 'Kod playlisty']]) {
     tabs.append(h('button.import-tab' + (k === tab ? '.on' : ''), { html: `${icon(ic)}<span>${label}</span>`, on: { click: () => navigate('import', { tab: k }, { replace: true }) } }));
   }
   pad.append(tabs);
@@ -790,6 +792,15 @@ registerView('import', (root, param) => {
   if (tab === 'm3u') {
     pad.append(h('div.banner', { html: `${icon('file')}<div class="grow"><b>Import playlisty z pliku M3U / M3U8</b><br><span class="muted">Obsługuje pliki z Winampa, VLC, foobar2000, AIMP i innych. Lokalne pliki trafią do biblioteki, a linki YouTube do playlisty.</span></div>` }),
       btn('Wybierz plik M3U', { primary: true, icon: 'upload', onClick: importM3U }));
+    return;
+  }
+
+  if (tab === 'code') {
+    import('./share.js').then((m) => {
+      pad.append(h('div.banner', { html: `${icon('link')}<div class="grow"><b>Playlista od znajomego</b><br><span class="muted">Wpisz albo wklej kod (np. K7MP-2QXA). Ktoś tworzy go w swojej playliście: Udostępnij. Możesz wkleić całą wiadomość z kodem.</span></div>` }),
+        m.shareCodeForm());
+      if (param?.code) m.openShareCode(param.code).catch((e) => toast(e.message, { error: true }));
+    });
     return;
   }
 

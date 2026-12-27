@@ -200,7 +200,7 @@ function scanQr(onCode) {
     h('div.modal-actions', null, btn('Anuluj', { cls: 'ghost', onClick: close })),
   ], { onClose: stop });
   const found = (v) => {
-    if (v.startsWith(CODE_PREFIX)) { close(); onCode(v); return true; }
+    if (v.startsWith(CODE_PREFIX) || /^JMP-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(v)) { close(); onCode(v); return true; }
     const mm = v.match(/^JMQ\/(\d+)\/(\d+)\/(.*)$/s);
     if (!mm) return false;
     const total = Number(mm[2]);
@@ -237,6 +237,8 @@ function scanQr(onCode) {
     }
   })();
 }
+
+export { scanQr as scanQrCode };
 
 /** Import z kodu: okienko do wklejenia, potem ten sam wybór co przy pliku */
 export function importCode() {

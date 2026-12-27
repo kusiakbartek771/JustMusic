@@ -165,3 +165,13 @@ CREATE TABLE IF NOT EXISTS channel_perms (
   deny INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (cid, target)
 );
+
+-- JustMusic: playlisty udostępniane krótkim kodem (bez konta, wygasają same)
+CREATE TABLE IF NOT EXISTS shares (
+  code TEXT PRIMARY KEY,
+  data TEXT NOT NULL,                  -- playlista w skróconym JSON
+  tracks INTEGER NOT NULL,
+  created INTEGER NOT NULL,
+  expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS shares_expires ON shares (expires);

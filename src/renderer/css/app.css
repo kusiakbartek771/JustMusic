@@ -1050,3 +1050,15 @@ kbd.k { font-family: inherit; font-size: 12px; background: var(--surface-2); bor
 .holiday-layer span { position: absolute; top: -40px; user-select: none; text-shadow: 0 0 6px rgb(0 0 0 / .25); animation-name: holiday-fall, holiday-sway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite; animation-direction: normal, alternate; }
 @keyframes holiday-fall { to { transform: translateY(calc(100vh + 80px)); } }
 @keyframes holiday-sway { from { margin-left: -18px; } to { margin-left: 18px; } }
+
+/* udostępnianie playlisty kodem */
+.share-code { font: 800 34px/1 ui-monospace, "JetBrains Mono", monospace; letter-spacing: .12em; text-align: center; padding: 18px; margin: 6px 0 12px; border-radius: 14px; background: var(--surface-2, rgba(255,255,255,.06)); border: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent); color: var(--accent); cursor: pointer; user-select: all; }
+.share-code:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.share-qr { width: 180px; margin: 0 auto 8px; background: #fff; border-radius: 12px; padding: 6px; }
+.share-qr svg { width: 100%; height: auto; display: block; }
+.share-prev { display: flex; gap: 16px; align-items: center; margin-bottom: 12px; }
+.share-prev h3 { margin: 2px 0 4px; }
+.share-cover { width: 84px; height: 84px; flex: none; border-radius: 12px; display: grid; place-items: center; color: #fff; }
+.share-cover svg { width: 36px; height: 36px; }
+.share-list { margin: 0 0 8px; padding-left: 22px; max-height: 240px; overflow: auto; font-size: 13.5px; line-height: 1.8; }
+.share-input { width: 220px; font: 700 18px ui-monospace, "JetBrains Mono", monospace !important; letter-spacing: .08em; text-transform: uppercase; }

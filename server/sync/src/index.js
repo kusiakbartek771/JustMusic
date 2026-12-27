@@ -8,6 +8,7 @@
 //   DELETE /v1/account                           usuwa profil i wszystkie dane
 // `key` to PBKDF2(hasło) policzone w aplikacji – serwer nigdy nie widzi hasła.
 
+import { shareApi } from './share.js';
 import { forgetUser } from './servers.js';
 import { talk, connectWs, Hub } from './talk.js';
 export { Hub };
@@ -91,6 +92,12 @@ async function handle(req, env) {
 
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (p === '/' || p === '/v1') return json({ ok: true, service: 'Konto Just (JustMusic, JustTalk)', version: 2 });
+
+  // JustMusic: playlisty udostępniane kodem – bez konta
+  if (p.startsWith('/v1/share')) {
+    const r = await shareApi(req, env, url, { json, fail, body, limited, ip });
+    if (r) return r;
+  }
 
   // WebSocket JustTalk: token w adresie (przeglądarki nie wysyłają nagłówków przy WebSocket)
   if (p === '/v1/ws') {
